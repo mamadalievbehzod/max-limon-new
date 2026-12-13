@@ -3,6 +3,20 @@
 <title>Max - Limon</title>
 <meta name="claude:search" content="Max - Limon is a farm record-keeping app in Uzbek Cyrillic for lemon, paulownia and livestock. You log income, expenses, wages and feed by month, then see a finance summary and yearly reports with PDF and Excel export. Light layout with navy accents and illustrated tiles. A farm ledger or agriculture diary.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icons/favicon-32.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Max - Limon"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script>/* ML-LIVE-GUARD: Android APK ичида, сиз «Янгилаш»ни босиб олган янги версия бўлса, шу ерда ўша очилади. Маълумот (localStorage) ўша-ўша қолади.
+   Янги версия 2 марта қатор очилмаса, APK ичидаги версия ишлайди. */
+var ML_VER=0/*ML_VER*/;
+(function(){try{var C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return;if(window.__mlLive)return;
+ window.__mlBundle=ML_VER;var L=localStorage,v=Number(L.getItem("ml-live-ver"))||0;if(!v)return;
+ if(v<=ML_VER){L.removeItem("ml-live-html");L.removeItem("ml-live-ver");L.removeItem("ml-live-try");return}
+ if(String(v)===L.getItem("ml-live-bad"))return;
+ var t=Number(L.getItem("ml-live-try"))||0;
+ if(t>=2){L.setItem("ml-live-bad",String(v));L.removeItem("ml-live-try");L.setItem("ml-live-msg","fail");return}
+ var h=L.getItem("ml-live-html");if(!h||h.indexOf("ML-LIVE-GUARD")<0||h.indexOf("var ML_VER="+v+";")<0)return;
+ L.setItem("ml-live-try",String(t+1));window.__mlLive=v;
+ document.write('<plaintext style="display:none">');
+ document.addEventListener("DOMContentLoaded",function(){setTimeout(function(){document.open();document.write(h);document.close()},0)});
+}catch(e){}})();</script>
 <script>/* Veb-ilova (iPhone, kompyuter): faqat o'z saytida ishlaydi, APK va claude.ai da emas */
 (function(){try{var h=location.hostname;if(location.protocol!=="https:"||h==="localhost"||/claude|anthropic/.test(h)||(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()))return;
  if("serviceWorker"in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
@@ -1175,6 +1189,7 @@ function viewRep(){var ys=repYears();if(ys.indexOf(repY)<0)repY=Number(today().s
  h+='<h2>Захира нусха</h2><div class="empty" style="padding:0 0 6px">Бутун маълумотингиз шу қурилма хотирасида туради. Ойига бир марта файлга сақлаб қўйинг.</div><div class="rbtn"><button class="rx" onclick="bkSave()">💾 Файлга сақлаш</button><button class="rp" onclick="go(\'x\')">📋 Матн сифатида</button></div><label class="empty" style="display:block;padding:6px 0 2px">Файлдан тиклаш:</label><input type="file" accept=".json,.bin,.txt,application/json,application/octet-stream,text/plain,*/*" onchange="bkPick(this)" style="width:100%">'+(bkMsg||bkTmp?'<div id="bkm" style="margin-top:6px">'+(bkMsg?'<div class="empty" style="padding:6px 0;font-weight:700;color:var(--ink)">'+esc(bkMsg)+'</div>':'')+(bkTmp?'<button class="btn" style="width:100%" onclick="bkGo()">Тиклаш (ҳозирги маълумот алмашади)</button>':'')+'</div>':'');
  var sc=syCfg();
  h+='<h2>Телефонлар орасида синхронлаш</h2><div class="empty" style="padding:0 0 6px">Асосий телефонда «Булутга юбориш», иккинчи телефонда «Булутдан олиш» ни босинг. Маълумот Google Drive\'даги битта файлда туради.</div><input id="sy_u" placeholder="Ҳавола (https://script.google.com/...)" value="'+esc(sc.u||"")+'" style="width:100%;margin-bottom:6px"><input id="sy_k" placeholder="Калит" value="'+esc(sc.k||"")+'" style="width:100%;margin-bottom:6px"><div class="rbtn"><button class="rx" onclick="syUp()">'+(syAsk?'✔ Тасдиқлаш':'⬆ Булутга юбориш')+'</button><button class="rp" onclick="syDown()">⬇ Булутдан олиш</button></div><div id="sym" class="empty" style="padding:6px 0">'+esc(syMsg)+'</div>';
+ h+=(window.MLU?MLU.card():"");
  h+='<div id="bkb">';
  h+='</div>';
  return h}
@@ -1315,7 +1330,7 @@ function draw(){
  $("nav").innerHTML=TABS.map(function(t){return'<button class="'+(t[0]===tab?'on':'')+'" onclick="go(\''+t[0]+'\')">'+t[1]+'</button>'}).join("")}
 var kc=null,KK=[],cd="",cy=new Date().getFullYear(),cmn=new Date().getMonth();function openK(i){psz=0;pzm=0;cd="";dsel="";zsub=false;usub=false;zm=0;um=0;psub=false;pm=0;qsub=false;qm=0;rsub=false;rm=0;tsub=false;tm=0;lwsub=false;lwm=0;lhsub=false;lhm=0;qxv=false;qxm=0;kc=i<0?null:KK[i];draw();window.scrollTo(0,0)}
 function go(t){kc=null;mfc="";chv=false;qrv=false;qxv=false;qxm=0;lhsub=false;lhm=0;rat=0;ratm=-1;chs=0;chsm=-1;chx=0;chp='';cbe=0;cbsec=-1;cbm=-1;cbrm=0;cbq='';cwm=-1;tab=t;draw();window.scrollTo(0,0)}
-draw();
+draw();try{localStorage.removeItem("ml-live-try")}catch(e){}
 /* ===== Телефоннинг "орқага" тугмаси: саҳифадан саҳифага орқага қайтиш ===== */
 var NAV=(function(){
  var KEYS="tab kc mfc chv qrv rat ratm chs chsm chx chp cbe cbsec cbm cbrm cwm psz pzm zsub usub zm um psub pm qsub qm rsub rm tsub tm lwsub lwm lhsub lhm qxv qxm qxy tnY cd".split(" ");
@@ -1545,5 +1560,67 @@ var PH=(function(){
  return{pv:pv,flush:flush,on:on,page:page,_q:q}
 })();
 (function(){var d1=draw;draw=function(){d1.apply(this,arguments);try{PH.pv()}catch(e){}}})();
+</script>
+<script>
+/* ===== Илова ўзи янгиланади (фақат Android APK). Янги версия GitHub'дан фақат сиз «Янгилаш»ни босганда олинади, ўзи жимгина ўрнатилмайди.
+   Маълумот (localStorage) ўзгармайди. Янги версия очилмаса, APK ичидаги версияга қайтилади. ===== */
+var MLU=(function(){
+ var BASE="https://mamadalievbehzod.github.io/max-limon-new/apk/";
+ var C=window.Capacitor,nat=false;try{nat=!!(C&&C.isNativePlatform&&C.isNativePlatform())}catch(e){}
+ var st={j:null,busy:false,msg:"",last:0,hide:""};
+ function lg(k){try{return localStorage.getItem(k)}catch(e){return null}}
+ function ls(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}
+ function rm(k){try{localStorage.removeItem(k)}catch(e){}}
+ function p2(n){return String(n).padStart(2,"0")}
+ function vd(v){v=String(v||"");if(v.length<12)return"—";var d=new Date(Date.UTC(+v.slice(0,4),+v.slice(4,6)-1,+v.slice(6,8),+v.slice(8,10),+v.slice(10,12)));
+  return p2(d.getDate())+"."+p2(d.getMonth()+1)+"."+d.getFullYear()+" "+p2(d.getHours())+":"+p2(d.getMinutes())}
+ function cur(){return Number(window.ML_VER)||0}
+ function newer(j){return!!(j&&Number(j.ver)>cur()&&String(j.ver)!==lg("ml-live-bad"))}
+ async function check(manual){if(!nat||st.busy)return;st.busy=true;if(manual){st.msg="Текширилмоқда…";paint()}
+  try{var r=await fetch(BASE+"version.json?t="+Date.now(),{cache:"no-store"});
+   if(!r.ok)throw new Error(r.status===404?"янги версия ҳали чиқарилмаган":"сервер жавоби "+r.status);
+   var j=await r.json();st.j=j;st.last=Date.now();st.msg=newer(j)?"":(manual?"Сизда энг янги версия турибди.":"")}
+  catch(e){st.msg=manual?"Текшириб бўлмади: "+(navigator.onLine===false?"интернет йўқ":String(e&&e.message||e)):""}
+  st.busy=false;paint()}
+ async function sha(t){var b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));
+  return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")}
+ async function apply(){var j=st.j;if(!newer(j)||st.busy)return;st.busy=true;st.msg="Янги версия юкланмоқда…";paint();
+  try{var r=await fetch(BASE+"index.html?v="+j.ver,{cache:"no-store"});if(!r.ok)throw new Error("сервер жавоби "+r.status);
+   var t=await r.text();
+   if(t.indexOf("ML-LIVE-GUARD")<0||t.indexOf("var ML_VER="+j.ver+";")<0)throw new Error("файл тўлиқ келмади, қайта босиб кўринг");
+   if(j.sha256&&(await sha(t))!==j.sha256)throw new Error("файл бузилиб келди, қайта босиб кўринг");
+   rm("ml-live-html");rm("ml-live-ver");
+   if(!ls("ml-live-html",t))throw new Error("телефон хотирасига сиғмади");
+   rm("ml-live-try");rm("ml-live-bad");
+   if(!ls("ml-live-ver",String(j.ver))){rm("ml-live-html");throw new Error("телефон хотирасига ёзилмади")}
+   st.msg="Янгиланди. Дастур қайта очилмоқда…";paint();setTimeout(function(){location.reload()},700)}
+  catch(e){st.msg="Янгилаб бўлмади: "+String(e&&e.message||e);st.busy=false;paint()}}
+ function back(){if(!window.confirm("Янгиланган версия ўчирилиб, APK ичидаги версияга қайтилсинми? Маълумотларингиз ўчмайди."))return;
+  var v=lg("ml-live-ver");if(v)ls("ml-live-bad",v);rm("ml-live-html");rm("ml-live-ver");rm("ml-live-try");location.reload()}
+ function later(){if(st.j)st.hide=String(st.j.ver);paint()}
+ function bInner(){var j=st.j;return'<div style="font-weight:800">Янги версия бор · '+vd(j.ver)+'</div>'+(j.note?'<div style="font-size:13px;margin-top:3px;opacity:.9">'+esc(j.note)+'</div>':'')+
+  (st.msg?'<div style="font-size:13px;margin-top:4px">'+esc(st.msg)+'</div>':'')+
+  '<div style="display:flex;gap:8px;margin-top:8px"><button onclick="MLU.apply()" style="flex:1;background:#fff;color:#1E3A8A;border:0;border-radius:999px;padding:10px;font-weight:800"'+(st.busy?' disabled':'')+'>Янгилаш</button><button onclick="MLU.later()" style="background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6);border-radius:999px;padding:10px 14px;font-weight:700">Кейинроқ</button></div>'}
+ function cInner(){var h='<div class="t"><b>Ҳозирги версия: '+(cur()?vd(cur()):"—")+'</b><small>'+(window.__mlLive?'Янгиланган версия ишлаяпти':'APK ичидаги версия ишлаяпти')+'</small>';
+  if(newer(st.j))h+='<small style="color:var(--inc);font-weight:700">Янги версия бор: '+vd(st.j.ver)+(st.j.note?' · '+esc(st.j.note):'')+'</small>';
+  if(st.msg)h+='<small>'+esc(st.msg)+'</small>';
+  h+='<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">'+(newer(st.j)?'<button class="btn" style="padding:9px 14px" onclick="MLU.apply()"'+(st.busy?' disabled':'')+'>Янгилаш</button>':'')+
+   '<button class="btn" style="padding:9px 14px;background:#fff;color:var(--acc);border:1px solid var(--line);box-shadow:none" onclick="MLU.check(true)"'+(st.busy?' disabled':'')+'>Янгиланишни текшириш</button>'+
+   (window.__mlLive?'<button class="btn" style="padding:9px 14px;background:#fff;color:var(--exp);border:1px solid var(--line);box-shadow:none" onclick="MLU.back()">APK версиясига қайтиш</button>':'')+'</div></div>';return h}
+ function paint(){if(!nat)return;var c=document.getElementById("mluc");if(c)c.innerHTML=cInner();
+  var e=document.getElementById("mlu"),show=newer(st.j)&&st.hide!==String(st.j.ver);
+  if(!show){if(e)e.remove();return}
+  if(!e){e=document.createElement("div");e.id="mlu";e.setAttribute("role","status");
+   e.style.cssText="position:fixed;left:10px;right:10px;bottom:calc(60px + env(safe-area-inset-bottom,0px));z-index:40;background:#1E3A8A;color:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 6px 20px rgba(0,0,0,.25);font-size:15px;max-width:620px;margin:0 auto";
+   document.body.appendChild(e)}
+  e.innerHTML=bInner()}
+ function card(){if(!nat)return"";return'<h2>Илова версияси</h2><div class="item" id="mluc">'+cInner()+'</div>'}
+ if(nat){
+  if(lg("ml-live-msg")==="fail"){rm("ml-live-msg");setTimeout(function(){try{toast("Янги версия очилмади, аввалги версияга қайтилди")}catch(e){}},1200)}
+  setTimeout(function(){check(false)},3000);
+  document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&Date.now()-st.last>30*60*1000)check(false)});
+ }
+ return{check:check,apply:apply,back:back,later:later,card:card,_st:st,_vd:vd}
+})();
 </script>
 </body></html>
