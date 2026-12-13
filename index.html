@@ -901,15 +901,150 @@ function cbN(){var t=0;cbSz().forEach(function(x){t+=x});return t}
 function cbLn(k){return Number(k)%1000}
 function cbSi(k){return Math.floor(Number(k)/1000)}
 function cbLbl(k){return (cbSi(k)+1)+"-бўлим · № "+cbLn(k)}
+/* ===== QR бирка ва сакраш (қочириш): бирка сканерланса совлиқ саҳифаси очилади, туғиш санаси ўзи ҳисобланади ===== */
+var cbup=0,cbln=0,sqCode="",sqFor=0,sqTag="",sqPk=null;
+function sqNorm(t){t=String(t||"").trim().replace(/^https?:\/\//i,"").replace(/[\/#?]+$/,"");return t.slice(0,160)}
+function sqTagN(v){v=String(v==null?"":v).trim().toLowerCase();return /^\d+$/.test(v)?String(parseInt(v,10)):v}
+function sqFindTag(v){var n=sqTagN(v),f=0;if(!n)return 0;Object.keys(S.et||{}).forEach(function(k){if(!f&&sqTagN(S.et[k])===n)f=Number(k)});return f}
+function sqGd(){var g=Math.round(Number(S.gd)||150);return Math.max(140,Math.min(155,g))}
+function sqAdd(d,n){var q=String(d||"").split("-").map(Number);if(q.length!==3||!q[0])return "";return new Date(Date.UTC(q[0],q[1]-1,q[2]+n)).toISOString().slice(0,10)}
+function sqDiff(a,b){var x=String(a).split("-").map(Number),y=String(b).split("-").map(Number);return Math.round((Date.UTC(x[0],x[1]-1,x[2])-Date.UTC(y[0],y[1]-1,y[2]))/864e5)}
+function sqFd(d){var q=String(d||"").split("-");return q.length===3?q[2]+"."+q[1]+"."+q[0]:""}
+function sqList(k){var o=[];(S.sk||[]).forEach(function(s,i){if(String(s.e)===String(k))o.push([s,i])});return o.sort(function(a,b){return String(a[0].d).localeCompare(String(b[0].d))})}
+/* Охирги сакраш, ундан кейин туғиш ёзилмаган бўлса: кутилаётган туғиш */
+function sqOpen(k){var L=sqList(k);if(!L.length)return null;var s=L[L.length-1][0];if((S.lb||[]).some(function(b){return String(b.e)===String(k)&&String(b.d)>String(s.d)}))return null;var dd=(S.dead||{})[k];if(dd&&String(dd)>=String(s.d))return null;return s}
+function sqDue(s){return sqAdd(s.d,sqGd())}
+function sqUpcoming(){var seen={},o=[];(S.sk||[]).forEach(function(s){var k=String(s.e);if(seen[k])return;seen[k]=1;var x=sqOpen(k);if(x)o.push({k:Number(k),s:x,due:sqDue(x)})});return o.sort(function(a,b){return a.due.localeCompare(b.due)||a.k-b.k})}
+function sqLeft(due){var n=sqDiff(due,today());return n>0?n+' кун қолди':n===0?'бугун':'муддатдан '+(-n)+' кун ўтди'}
+function sqSlotFree(k){return !(S.et||{})[k]&&!Object.keys(S.qr||{}).some(function(c){return String(S.qr[c])===String(k)})}
+function sqCodeOf(k){var f="";Object.keys(S.qr||{}).forEach(function(c){if(String(S.qr[c])===String(k))f=c});return f}
+function sqLink(code,k){S.qr=S.qr||{};Object.keys(S.qr).forEach(function(c){if(String(S.qr[c])===String(k))delete S.qr[c]});S.qr[code]=String(k)}
+/* go() ни чизмасдан чақириш: иккита кетма-кет чизиш телефон «орқага» тарихини бузади */
+function sqReset(){var d=draw;draw=function(){};try{go("f")}finally{draw=d}}
+function sqGoEwe(k){sqReset();chv=true;chp='b';cbsec=cbSi(k);cbe=k;cbm=-1;cbrm=0;cbup=0;cbln=0;draw();window.scrollTo(0,0)}
+function sqGoLink(code,tag){sqReset();chv=true;chp='b';cbe=0;cbsec=-1;cbm=-1;cbrm=0;cbup=0;sqCode=code||"";sqTag=tag||"";cbln=1;draw();window.scrollTo(0,0)}
+/* Сканер ёки қўлда ёзилган рақам шу ерга келади */
+function sqHandle(text){var code=sqNorm(text);if(!code)return;S.qr=S.qr||{};
+ if(sqFor){var t=sqFor;sqFor=0;var o=S.qr[code];if(o&&String(o)!==String(t)){cbErr='Бу QR бирка аллақачон '+cbLbl(o)+' га боғланган.';sqGoEwe(t);return}sqLink(code,t);save();cbErr='';sqGoEwe(t);return}
+ var k=S.qr[code];if(k){sqGoEwe(Number(k));return}
+ sqGoLink(code,"")}
+function sqManual(){var el=$("sq_m"),v=el?el.value.trim():"";if(!v)return;var k=sqFindTag(v);if(k){sqGoEwe(k);return}sqGoLink("",v)}
+function sqSave(){var k=cbe;if(!k)return;var d=($("sk_d")||{}).value||today(),r=($("sk_r")||{}).value||"";S.sk=S.sk||[];
+ if(S.sk.some(function(s){return String(s.e)===String(k)&&s.d===d})){cbErr=sqFd(d)+' куни сакраш аллақачон ёзилган.';draw();return}
+ var it={e:String(k),d:d};if(r)it.r=r;S.sk.push(it);cbErr='';save();draw()}
+function sqDel(i){if(!S.sk||!S.sk[i])return;S.sk.splice(i,1);save();draw()}
+function sqUnlink(){var c=sqCodeOf(cbe);if(c){delete S.qr[c];save();draw()}}
+function sqGdSave(){var v=Math.round(Number(($("sq_gd")||{}).value)||150);S.gd=Math.max(140,Math.min(155,v));save();draw()}
+function sqEwe(k){var LB='<label style="display:block;color:var(--paper-ink);font-weight:800;font-size:15px;margin:4px 2px">',IS=' style="background:var(--paper-2);color:var(--paper-ink)"',o=sqOpen(k),h='<div style="background:#fff;border-radius:14px;padding:12px;margin-bottom:10px">';
+ h+='<div style="color:var(--paper-ink);font-weight:800;font-size:16px;margin:2px 2px 6px">Сакраш (қочириш)</div>';
+ if(o){var due=sqDue(o),n=sqDiff(due,today());h+='<div style="background:var(--paper-2);border-radius:12px;padding:10px;margin-bottom:8px;color:var(--paper-ink)">Сакраган: <b>'+sqFd(o.d)+'</b>'+(o.r&&cbRamName(o.r)?' · Қўчқор: <b>'+esc(cbRamName(o.r))+'</b>':'')+'<br>Туғиши кутилади: <b style="font-size:17px">'+sqFd(due)+'</b> <span style="color:'+(n<0?'var(--neg-hi)':'var(--paper-mut)')+'">('+sqLeft(due)+')</span></div>'}
+ h+=LB+'Сакраган сана</label><input id="sk_d" type="date" value="'+today()+'"'+IS+'>';
+ if(cbRams().length)h+=LB+'Қўчқор (ихтиёрий)</label><select id="sk_r"'+IS+'><option value="">—</option>'+cbRams().map(function(r){return '<option value="'+esc(r.id)+'">'+esc(r.n)+(r.t?' · '+esc(r.t):'')+'</option>'}).join("")+'</select>';
+ h+='<button type="button" class="btn" style="width:100%;margin-top:8px" onclick="sqSave()">Сакрашни ёзиш</button>';
+ h+='<div class="empty" style="text-align:left;padding:6px 2px 0;font-size:12px">Туғиш санаси ўзи ҳисобланади: сакрашдан '+sqGd()+' кун кейин (±5 кун). Туғишни пастда ёзсангиз, бу кутиш ёпилади.</div>';
+ var c=sqCodeOf(k);
+ h+='<div style="display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--paper-line)"><div style="flex:1;color:var(--paper-ink);font-size:14px">QR бирка: <b>'+(c?'боғланган ✓':'боғланмаган')+'</b></div>'+(c?'<button type="button" class="btn" style="flex:none;padding:9px 12px;background:transparent;color:var(--paper-ink);border:1px solid var(--paper-line);box-shadow:none" onclick="if(confirm(\'QR биркани бу совлиқдан ажратайми?\'))sqUnlink()">Ажратиш</button>':'<button type="button" class="btn" style="flex:none;padding:9px 12px" onclick="sqFor='+Number(k)+';sqScan()">📷 Боғлаш</button>')+'</div></div>';
+ var L=sqList(k);if(L.length){h+='<h2 style="font-size:15px">Сакрашлар</h2>';L.slice().reverse().forEach(function(x){var s=x[0];h+=zC('Сакраш · '+sqFd(s.d),'Туғиш: '+sqFd(sqDue(s))+(s.r&&cbRamName(s.r)?' · Қўчқор: '+esc(cbRamName(s.r)):''),'',false,'sqDel('+x[1]+')')})}
+ return h}
+function sqTopBlock(){var up=sqUpcoming();return '<button type="button" class="btn" style="width:100%;font-size:17px;padding:15px;margin:4px 0 8px" onclick="sqFor=0;sqScan()">📷 Биркани сканерлаш</button><div style="display:flex;gap:8px;margin-bottom:12px"><input id="sq_m" inputmode="numeric" placeholder="ёки бирка рақами: 006" onkeydown="if(event.key===\'Enter\')sqManual()" style="flex:1;min-width:0;background:#fff!important;color:var(--paper-ink)!important;border:1px solid var(--line)"><button type="button" class="btn" style="flex:none;padding:10px 16px" onclick="sqManual()">Очиш</button></div>'}
+function sqUpTile(){var up=sqUpcoming(),late=up.filter(function(x){return x.due<today()}).length;return '<button class="tile" onclick="cbup=1;draw();window.scrollTo(0,0)"><span class="tp" style="flex-direction:column"><b style="font-size:26px;line-height:1">📅</b><i style="font-size:11px;font-style:normal;opacity:.75">кутиш</i></span><b>Кутилаётган туғиш</b><small'+(late?' style="color:var(--neg-hi)"':'')+'>'+up.length+' та'+(late?' · '+late+' та кечикди':'')+'</small></button>'}
+function sqViewUp(){var up=sqUpcoming(),late=up.filter(function(x){return x.due<today()}).length,h='<h1>Туғиш назорати · Кутилаётган туғиш</h1>';
+ h+='<div class="sum"><div><b>'+up.length+'</b><span>совлиқ туғиши кутилмоқда</span></div><div><b'+(late?' style="color:var(--neg-hi)"':'')+'>'+late+'</b><span>муддати ўтган</span></div></div>';
+ h+='<div style="background:#fff;border-radius:14px;padding:12px;margin-bottom:12px"><label style="display:block;color:var(--paper-ink);font-weight:800;font-size:15px;margin:4px 2px">Бўғозлик муддати, кун</label><div style="display:flex;gap:8px"><input id="sq_gd" type="number" inputmode="numeric" min="140" max="155" value="'+sqGd()+'" style="flex:1;min-width:0;background:var(--paper-2);color:var(--paper-ink)"><button type="button" class="btn" style="flex:none;padding:10px 16px" onclick="sqGdSave()">Сақлаш</button></div><div class="empty" style="text-align:left;padding:6px 2px 0;font-size:12px">Қўйда одатда 145–152 кун. Туғиш санаси = сакраш санаси + шу кун.</div></div>';
+ if(!up.length)return h+empty("Ҳозирча кутилаётган туғиш йўқ. Совлиқ саҳифасида «Сакрашни ёзиш»ни босинг ёки биркани сканерланг.");
+ var lm="";up.forEach(function(x){var m=x.due.slice(0,7);if(m!==lm){lm=m;h+='<h2 style="font-size:15px">'+RMN[Number(m.slice(5,7))-1]+' '+m.slice(0,4)+'</h2>'}var t=(S.et||{})[x.k],n=sqDiff(x.due,today());
+  h+='<div class="item" onclick="cbup=0;cbsec=cbSi('+x.k+');cbe='+x.k+';draw();window.scrollTo(0,0)" style="cursor:pointer"><div class="t"><b>'+sqFd(x.due)+' · '+esc(cbLbl(x.k))+(t?' · бирка '+esc(t):'')+'</b><small>Сакраган: '+sqFd(x.s.d)+(x.s.r&&cbRamName(x.s.r)?' · Қўчқор: '+esc(cbRamName(x.s.r)):'')+'</small></div><span style="white-space:nowrap;'+(n<0?'color:var(--neg-hi)':'')+'">'+sqLeft(x.due)+'</span></div>'});
+ return h}
+function sqViewLink(){var SZ=cbSz(),h='<h1>Туғиш назорати · Янги бирка</h1>',LB='<label style="display:block;color:var(--paper-ink);font-weight:800;font-size:15px;margin:4px 2px">',IS=' style="background:var(--paper-2);color:var(--paper-ink)"';
+ h+='<div class="empty" style="text-align:left;margin:-4px 2px 10px">'+(sqCode?'Бу QR бирка ҳали ҳеч бир совлиққа боғланмаган. Биркадаги рақамни ёзинг ва совлиқни танланг. Кейинги сафар сканерласангиз, шу совлиқ ўзи очилади.':'Бу рақамли бирка ҳали ҳеч бир совлиқда йўқ. Совлиқни танланг: рақам унинг қулоқ рақами бўлади.')+'</div>';
+ if(cbErr){h+='<div class="empty" style="text-align:left;color:var(--neg-hi);font-weight:700;margin:0 2px 8px">'+esc(cbErr)+'</div>';cbErr=''}
+ h+='<form id="sqlf" style="background:#fff;border-radius:14px;padding:12px;margin-bottom:12px">'+LB+'Биркадаги рақам</label><input id="sq_t" inputmode="numeric" maxlength="30" placeholder="масалан: 006" value="'+esc(sqTag)+'" oninput="sqGuess()"'+IS+'>';
+ h+='<div style="display:flex;gap:8px"><div style="flex:1;min-width:0">'+LB+'Бўлим</label><select id="sq_s" onchange="sqGuess(1)"'+IS+'>'+SZ.map(function(n,i){return '<option value="'+i+'">'+(i+1)+'-бўлим ('+n+' та)</option>'}).join("")+'</select></div><div style="flex:1;min-width:0">'+LB+'Совлиқ №</label><input id="sq_n" type="number" inputmode="numeric" min="1"'+IS+'></div></div>';
+ h+='<div id="sq_h" class="empty" style="text-align:left;padding:6px 2px 0;font-size:12px"></div><button class="btn" style="width:100%;margin-top:8px">Боғлаш ва очиш</button></form>';
+ return h}
+/* Рақамга қараб совлиқни таклиф қилиш: рақам бор бўлса ўша совлиқ, бўлмаса бўлимдаги ўша № ёки биринчи бўш жой */
+function sqGuess(keepSec){var t=$("sq_t"),s=$("sq_s"),n=$("sq_n"),hh=$("sq_h");if(!t||!s||!n)return;var SZ=cbSz(),v=t.value.trim(),f=sqFindTag(v);
+ if(f&&!keepSec){s.value=String(cbSi(f));n.value=cbLn(f);if(hh)hh.textContent='«'+v+'» рақами '+cbLbl(f)+' да бор.';return}
+ var si=Number(s.value)||0,want=/^\d+$/.test(v)?parseInt(v,10):0,pick=0;
+ if(want>=1&&want<=SZ[si]&&sqSlotFree(si*1000+want))pick=want;else for(var i=1;i<=SZ[si];i++){if(sqSlotFree(si*1000+i)){pick=i;break}}
+ n.value=pick||"";if(hh)hh.textContent=pick?'Таклиф: '+(si+1)+'-бўлим № '+pick+'. Хоҳласангиз ўзгартиринг.':'Бу бўлимда бўш жой йўқ.'}
+function sqLinkSubmit(e){e.preventDefault();var SZ=cbSz(),tv=$("sq_t").value.trim(),si=Number($("sq_s").value)||0,nn=Math.floor(Number($("sq_n").value)||0);sqTag=tv;
+ if(!tv){cbErr='Биркадаги рақамни ёзинг.';draw();return}
+ if(nn<1||nn>SZ[si]){sqPk=[si,nn];cbErr=(si+1)+'-бўлимда 1 дан '+SZ[si]+' гача совлиқ бор.';draw();return}
+ var k=si*1000+nn,f=sqFindTag(tv);S.et=S.et||{};sqPk=[si,nn];
+ if(f&&f!==k){cbErr='«'+tv+'» рақами аллақачон '+cbLbl(f)+' да.';draw();return}
+ if(S.et[k]&&sqTagN(S.et[k])!==sqTagN(tv)){cbErr=cbLbl(k)+' да бошқа қулоқ рақами бор: '+S.et[k]+'. Бошқа совлиқни танланг ёки рақамни совлиқ саҳифасида ўзгартиринг.';draw();return}
+ if(sqCode){var o=(S.qr||{})[sqCode];if(o&&String(o)!==String(k)){cbErr='Бу QR бирка аллақачон '+cbLbl(o)+' га боғланган.';draw();return}}
+ sqPk=null;S.et[k]=tv;if(sqCode)sqLink(sqCode,k);sqCode="";sqTag="";cbErr='';save();sqGoEwe(k)}
+
+/* ===== Камера сканери (jsQR + хира лазерли биркалар учун тасвирни тозалаш) ===== */
+var SQ={st:null,tm:0,n:0,cv:null,lib:null};
+function sqLib(){if(window.jsQR)return Promise.resolve(window.jsQR);if(SQ.lib)return SQ.lib;
+ SQ.lib=new Promise(function(ok,no){var U=["jsQR.js","https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js","https://unpkg.com/jsqr@1.4.0/dist/jsQR.js"],i=0;
+  (function nx(){if(window.jsQR)return ok(window.jsQR);if(i>=U.length){SQ.lib=null;return no(new Error("jsQR"))}var s=document.createElement("script");s.src=U[i++];s.onload=function(){window.jsQR?ok(window.jsQR):nx()};s.onerror=function(){s.remove();nx()};document.head.appendChild(s)})()});
+ return SQ.lib}
+/* ch: 0=қизил,1=яшил,3=ёруғлик; C: чегара; k: контур модулларни тўлдириш радиуси */
+function sqPre(src,w,h,ch,C,k){var n=w*h,g=new Uint8Array(n),i,x,y;
+ for(i=0;i<n;i++)g[i]=ch===3?(src[i*4]*77+src[i*4+1]*150+src[i*4+2]*29)>>8:src[i*4+ch];
+ var W=w+1,I=new Float64Array(W*(h+1));for(y=0;y<h;y++){var s=0;for(x=0;x<w;x++){s+=g[y*w+x];I[(y+1)*W+x+1]=I[y*W+x+1]+s}}
+ var R=Math.max(8,Math.round(Math.min(w,h)/16)),b=new Uint8Array(n);
+ for(y=0;y<h;y++){var y0=Math.max(0,y-R),y1=Math.min(h,y+R+1);for(x=0;x<w;x++){var x0=Math.max(0,x-R),x1=Math.min(w,x+R+1),m=(I[y1*W+x1]-I[y0*W+x1]-I[y1*W+x0]+I[y0*W+x0])/((y1-y0)*(x1-x0));b[y*w+x]=g[y*w+x]<m-C?0:255}}
+ if(k>0){b=sqMorph(b,w,h,k,true);b=sqMorph(b,w,h,k,false)}
+ var o=new Uint8ClampedArray(n*4);for(i=0;i<n;i++){o[i*4]=o[i*4+1]=o[i*4+2]=b[i];o[i*4+3]=255}return o}
+function sqMorph(a,w,h,k,dark){var t=new Uint8Array(a.length),o=new Uint8Array(a.length),x,y,j,v,p;
+ for(y=0;y<h;y++)for(x=0;x<w;x++){v=dark?255:0;for(j=-k;j<=k;j++){var xx=x+j;if(xx<0||xx>=w)continue;p=a[y*w+xx];v=dark?(p<v?p:v):(p>v?p:v)}t[y*w+x]=v}
+ for(y=0;y<h;y++)for(x=0;x<w;x++){v=dark?255:0;for(j=-k;j<=k;j++){var yy=y+j;if(yy<0||yy>=h)continue;p=t[yy*w+x];v=dark?(p<v?p:v):(p>v?p:v)}o[y*w+x]=v}
+ return o}
+function sqVars(w){return [[-1],[0,4,Math.round(w/120)],[3,4,Math.round(w/180)],[0,0,Math.round(w/80)],[1,4,Math.round(w/120)],[3,8,Math.round(w/80)],[0,8,Math.round(w/180)]]}
+/* Битта тасвирни бир нечта усулда ўқиш (i: усул рақами; -1 = ҳаммаси) */
+function sqDecode(d,w,h,i){var J=window.jsQR;if(!J)return null;var V=sqVars(Math.min(w,h)),L=i<0?V:[V[i%V.length]];
+ for(var q=0;q<L.length;q++){var v=L[q],r;try{r=v[0]<0?J(d,w,h,{inversionAttempts:"attemptBoth"}):J(sqPre(d,w,h,v[0],v[1],v[2]),w,h,{inversionAttempts:"dontInvert"})}catch(e){r=null}if(r&&r.data)return r.data}
+ return null}
+function sqMsg(t){var m=$("sqmsg");if(m)m.textContent=t}
+function sqScan(){sqStop(true);var o=document.createElement("div");o.id="sqv";
+ o.style.cssText="position:fixed;inset:0;z-index:99999;background:#000;display:flex;flex-direction:column;color:#fff";
+ o.innerHTML='<div style="position:relative;flex:1;overflow:hidden"><video id="sqvid" playsinline muted autoplay style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video><div id="sqbox" style="position:absolute;left:50%;top:50%;width:72vmin;height:72vmin;transform:translate(-50%,-50%);border:3px solid #ffd54a;border-radius:18px;box-shadow:0 0 0 9999px rgba(0,0,0,.45)"></div><div id="sqmsg" style="position:absolute;left:12px;right:12px;top:14px;text-align:center;font-weight:700;font-size:16px;text-shadow:0 1px 3px #000">Камера очилмоқда…</div></div>'+
+  '<div style="display:flex;gap:8px;padding:12px;background:#111"><button type="button" id="sqtorch" class="btn" style="flex:1;display:none;background:#333;box-shadow:none">🔦 Чироқ</button><label class="btn" style="flex:1;text-align:center;background:#333;box-shadow:none;cursor:pointer">📸 Расмга олиш<input id="sqfile" type="file" accept="image/*" capture="environment" style="display:none"></label><button type="button" class="btn" style="flex:1;background:#b3261e;box-shadow:none" onclick="sqStop()">Ёпиш</button></div>';
+ document.body.appendChild(o);document.body.style.overflow="hidden";if(window.NAV)NAV.modal(function(){sqStop(true)});
+ $("sqfile").onchange=function(){sqPhoto(this.files&&this.files[0])};
+ sqLib().catch(function(){sqMsg("QR ўқувчи юкланмади. Интернетни текширинг ёки бирка рақамини қўлда ёзинг.")});
+ var md=navigator.mediaDevices;if(!md||!md.getUserMedia){sqMsg("Бу ерда камера очилмади. «Расмга олиш» тугмасини босинг ёки бирка рақамини қўлда ёзинг.");return}
+ md.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}}}).then(function(st){
+  if(!$("sqv")){st.getTracks().forEach(function(t){t.stop()});return}
+  SQ.st=st;var v=$("sqvid");v.srcObject=st;var p=v.play();if(p&&p.catch)p.catch(function(){});
+  sqMsg("Биркадаги QR кодни сариқ квадрат ичига яқин тутинг");
+  var tr=st.getVideoTracks()[0],cp=tr&&tr.getCapabilities?tr.getCapabilities():{};
+  try{if(cp.focusMode&&cp.focusMode.indexOf("continuous")>=0)tr.applyConstraints({advanced:[{focusMode:"continuous"}]})}catch(e){}
+  if(cp.torch){var b=$("sqtorch"),on=false;b.style.display="";b.onclick=function(){on=!on;tr.applyConstraints({advanced:[{torch:on}]}).catch(function(){});b.style.background=on?"#c79a00":"#333"}}
+  SQ.n=0;SQ.tm=setTimeout(sqTick,300)
+ }).catch(function(e){var nm=String(e&&e.name||"");sqMsg(/NotAllowed|Security|Permission/i.test(nm)?"Камерага рухсат берилмади. Телефон созламаларида Max - Limon'га камера рухсатини беринг ёки «Расмга олиш»ни босинг.":"Камера очилмади. «Расмга олиш»ни босинг ёки бирка рақамини қўлда ёзинг.")})}
+function sqTick(){SQ.tm=0;var v=$("sqvid"),bx=$("sqbox");if(!v||!SQ.st)return;
+ if(window.jsQR&&v.videoWidth&&v.readyState>=2){
+  var vw=v.videoWidth,vh=v.videoHeight,cw=v.clientWidth,ch=v.clientHeight,sc=Math.max(cw/vw,ch/vh),bs=(bx?bx.clientWidth:Math.min(cw,ch)*.72)/sc,big=SQ.n%2===1,side=big?Math.min(vw,vh):Math.min(vw,vh,Math.round(bs*1.08)),sx=Math.round((vw-side)/2),sy=Math.round((vh-side)/2),N=Math.min(560,side);
+  var c=SQ.cv||(SQ.cv=document.createElement("canvas"));c.width=N;c.height=N;var x=c.getContext("2d",{willReadFrequently:true});x.drawImage(v,sx,sy,side,side,0,0,N,N);
+  var r=sqDecode(x.getImageData(0,0,N,N).data,N,N,Math.floor(SQ.n++/2));
+  if(r){sqDone(r);return}
+  if(SQ.n===60)sqMsg("Яқинроқ тутинг, ёруғ жойда. Ўқилмаса «Расмга олиш»ни босинг")}
+ SQ.tm=setTimeout(sqTick,60)}
+function sqDone(r){try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}var fin=false;function g(){if(fin)return;fin=true;window.removeEventListener("popstate",p);sqHandle(r)}function p(){setTimeout(g,0)}
+ window.addEventListener("popstate",p);sqStop();setTimeout(g,800)}
+function sqPhoto(f){if(!f)return;sqMsg("Расм ўқилмоқда…");sqLib().then(function(){var u=URL.createObjectURL(f),im=new Image();im.onload=function(){URL.revokeObjectURL(u);
+  var W=im.naturalWidth,H=im.naturalHeight,c=document.createElement("canvas"),x=c.getContext("2d",{willReadFrequently:true}),res=null;
+  [[1,1100],[.6,800],[.4,640]].some(function(z){var sd=Math.round(Math.min(W,H)*z[0]),sx=Math.round((W-sd)/2),sy=Math.round((H-sd)/2),N=Math.min(z[1],sd);c.width=N;c.height=N;x.drawImage(im,sx,sy,sd,sd,0,0,N,N);res=sqDecode(x.getImageData(0,0,N,N).data,N,N,-1);return !!res});
+  if(res)sqDone(res);else sqMsg("Расмдан QR ўқилмади. Биркани яқиндан, ёруғда, тўғри қилиб қайта олинг.")};
+  im.onerror=function(){sqMsg("Расм очилмади.")};im.src=u}).catch(function(){sqMsg("QR ўқувчи юкланмади. Интернетни текширинг.")})}
+function sqStop(fromNav){if(SQ.tm){clearTimeout(SQ.tm);SQ.tm=0}if(SQ.st){try{SQ.st.getTracks().forEach(function(t){t.stop()})}catch(e){}SQ.st=null}
+ var o=$("sqv");if(o){o.remove();document.body.style.overflow="";if(fromNav!==true&&window.NAV)NAV.unmodal()}}
 function viewCB(){
  S.lb=S.lb||[];
+ if(cbln)return sqViewLink();
  var N=cbN(),by={},lam=0,h;
  S.lb.forEach(function(b,i){var e=String(b.e);(by[e]=by[e]||[]).push([b,i]);lam+=num(b.k)});
  function fd(d){var q=String(d||"").split("-");return q.length===3?q[2]+"."+q[1]+"."+q[0]:""}
  if(cbe){var L=by[String(cbe)]||[];
-  h='<h1>'+cbLbl(cbe)+'</h1>'+((S.et||{})[cbe]?'<div class="empty" style="text-align:left;margin:-6px 2px 8px">Қулоқ рақами: <b>'+esc(S.et[cbe])+'</b></div>':'')+(tnP(cbe)?'<div class="empty" style="text-align:left;margin:-6px 2px 8px">Тан нархи: <b>'+fmt(tnP(cbe))+' сўм</b> ('+tnE(cbe).y+' йилдан)</div>':'')+'<div class="sum"><div><b>'+L.length+'</b><span>туғиш</span></div><div><b class="inc">'+L.reduce(function(a,x){return a+num(x[0].k)},0)+'</b><span>жами қўзи</span></div></div>'+((S.dead||{})[cbe]?'<div class="empty" style="text-align:left;color:var(--neg-hi);font-weight:700;margin:0 2px 8px">✝ Ўлган: '+fd(S.dead[cbe])+' · озуқа ҳисоби эртасидан камаяди</div><button type="button" class="btn" style="width:100%;background:transparent;color:var(--head);border:1px solid var(--line);margin-bottom:8px" onclick="cbUndo()">Хато киритилган бўлса қайтариш</button>':'<div style="background:#fff;border-radius:14px;padding:12px;margin-bottom:10px"><label style="display:block;color:var(--paper-ink);font-weight:800;font-size:15px;margin:4px 2px">Ўлган сана</label><input id="cb_dd" type="date" value="'+today()+'" style="background:var(--paper-2);color:var(--paper-ink)"><button type="button" class="btn" style="width:100%;margin-top:8px;background:#ff1a1a" onclick="cbDie()">Совлиқ ўлди</button></div>');
+  h='<h1>'+cbLbl(cbe)+'</h1>'+((S.et||{})[cbe]?'<div class="empty" style="text-align:left;margin:-6px 2px 8px">Қулоқ рақами: <b>'+esc(S.et[cbe])+'</b></div>':'')+(tnP(cbe)?'<div class="empty" style="text-align:left;margin:-6px 2px 8px">Тан нархи: <b>'+fmt(tnP(cbe))+' сўм</b> ('+tnE(cbe).y+' йилдан)</div>':'')+'<div class="sum"><div><b>'+L.length+'</b><span>туғиш</span></div><div><b class="inc">'+L.reduce(function(a,x){return a+num(x[0].k)},0)+'</b><span>жами қўзи</span></div></div>'+((S.dead||{})[cbe]?'':sqEwe(cbe))+((S.dead||{})[cbe]?'<div class="empty" style="text-align:left;color:var(--neg-hi);font-weight:700;margin:0 2px 8px">✝ Ўлган: '+fd(S.dead[cbe])+' · озуқа ҳисоби эртасидан камаяди</div><button type="button" class="btn" style="width:100%;background:transparent;color:var(--head);border:1px solid var(--line);margin-bottom:8px" onclick="cbUndo()">Хато киритилган бўлса қайтариш</button>':'<div style="background:#fff;border-radius:14px;padding:12px;margin-bottom:10px"><label style="display:block;color:var(--paper-ink);font-weight:800;font-size:15px;margin:4px 2px">Ўлган сана</label><input id="cb_dd" type="date" value="'+today()+'" style="background:var(--paper-2);color:var(--paper-ink)"><button type="button" class="btn" style="width:100%;margin-top:8px;background:#ff1a1a" onclick="cbDie()">Совлиқ ўлди</button></div>');
   if(cbErr){h+='<div class="empty" style="text-align:left;color:var(--neg-hi);font-weight:700;margin:0 2px 8px">'+esc(cbErr)+'</div>';cbErr=''}
-  h+='<form id="cbf" style="background:#fff;border-radius:14px;padding:12px;margin-bottom:12px"><label style="display:block;color:var(--paper-ink);font-weight:800;font-size:15px;margin:4px 2px">Қулоқ рақами</label><input id="cb_t" placeholder="масалан: A-1234" value="'+esc((S.et||{})[cbe]||"")+'" style="background:var(--paper-2);color:var(--paper-ink)"><label style="display:block;color:var(--paper-ink);font-weight:800;font-size:15px;margin:4px 2px">Тан нархи, сўм (фақат ўзингиз учун)</label><div style="display:flex;gap:8px"><input id="cb_p" type="number" inputmode="numeric" min="0" placeholder="масалан: 5000000" value="'+(tnP(cbe)||"")+'" style="flex:1;min-width:0;background:var(--paper-2);color:var(--paper-ink)"><select id="cb_py" style="flex:none;width:auto;background:var(--paper-2);color:var(--paper-ink)">'+tnOpt(cbe)+'</select></div><label style="display:block;color:var(--paper-ink);font-weight:800;font-size:15px;margin:4px 2px">Туғган сана</label><input id="cb_d" type="date" value="'+today()+'" oninput="cbNext()" style="background:var(--paper-2);color:var(--paper-ink)">'+(cbRams().length?'<label style="display:block;color:var(--paper-ink);font-weight:800;font-size:15px;margin:4px 2px">Қўчқор (ихтиёрий)</label><select id="cb_r" style="background:var(--paper-2);color:var(--paper-ink)"><option value="">—</option>'+cbRams().map(function(r){return '<option value="'+esc(r.id)+'">'+esc(r.n)+(r.t?' · '+esc(r.t):'')+'</option>'}).join("")+'</select>':'')+'<label style="display:block;color:var(--paper-ink);font-weight:800;font-size:15px;margin:4px 2px">Нечта қўзи туғди</label><input id="cb_k" type="number" inputmode="numeric" min="1" max="10" placeholder="Туғмаган бўлса бўш қолдиринг" oninput="cbNext()" style="background:var(--paper-2);color:var(--paper-ink)"><label style="display:block;color:var(--paper-ink);font-weight:800;font-size:15px;margin:4px 2px">Совлиқ вазни, кг (ихтиёрий)</label><input id="cb_e" type="number" step="any" inputmode="decimal" min="0" style="background:var(--paper-2);color:var(--paper-ink)"><label style="display:block;color:var(--paper-ink);font-weight:800;font-size:15px;margin:4px 2px">Қўзиларнинг рақами</label><input id="cb_l" placeholder="масалан: 1, 2" oninput="this.setAttribute(\'data-own\',\'1\')" style="background:var(--paper-2);color:var(--paper-ink)"><div class="empty" style="text-align:left;padding:2px 2px 4px;font-size:12px">Нечта қўзи ёзсангиз, шу йилнинг кейинги рақамлари ўзи қўйилади. Хоҳласангиз ўзгартиринг.</div><label style="display:block;color:var(--paper-ink);font-weight:800;font-size:15px;margin:4px 2px">Изоҳ (ихтиёрий)</label><input id="cb_c" style="background:var(--paper-2);color:var(--paper-ink)"><button class="btn" style="width:100%;margin-top:8px">Сақлаш</button></form>';
+  h+='<form id="cbf" style="background:#fff;border-radius:14px;padding:12px;margin-bottom:12px"><label style="display:block;color:var(--paper-ink);font-weight:800;font-size:15px;margin:4px 2px">Қулоқ рақами</label><input id="cb_t" placeholder="масалан: A-1234" value="'+esc((S.et||{})[cbe]||"")+'" style="background:var(--paper-2);color:var(--paper-ink)"><label style="display:block;color:var(--paper-ink);font-weight:800;font-size:15px;margin:4px 2px">Тан нархи, сўм (фақат ўзингиз учун)</label><div style="display:flex;gap:8px"><input id="cb_p" type="number" inputmode="numeric" min="0" placeholder="масалан: 5000000" value="'+(tnP(cbe)||"")+'" style="flex:1;min-width:0;background:var(--paper-2);color:var(--paper-ink)"><select id="cb_py" style="flex:none;width:auto;background:var(--paper-2);color:var(--paper-ink)">'+tnOpt(cbe)+'</select></div><label style="display:block;color:var(--paper-ink);font-weight:800;font-size:15px;margin:4px 2px">Туғган сана</label><input id="cb_d" type="date" value="'+today()+'" oninput="cbNext()" style="background:var(--paper-2);color:var(--paper-ink)">'+(cbRams().length?'<label style="display:block;color:var(--paper-ink);font-weight:800;font-size:15px;margin:4px 2px">Қўчқор (ихтиёрий)</label><select id="cb_r" style="background:var(--paper-2);color:var(--paper-ink)"><option value="">—</option>'+cbRams().map(function(r){var so=sqOpen(cbe);return '<option value="'+esc(r.id)+'"'+(so&&String(so.r)===String(r.id)?' selected':'')+'>'+esc(r.n)+(r.t?' · '+esc(r.t):'')+'</option>'}).join("")+'</select>':'')+'<label style="display:block;color:var(--paper-ink);font-weight:800;font-size:15px;margin:4px 2px">Нечта қўзи туғди</label><input id="cb_k" type="number" inputmode="numeric" min="1" max="10" placeholder="Туғмаган бўлса бўш қолдиринг" oninput="cbNext()" style="background:var(--paper-2);color:var(--paper-ink)"><label style="display:block;color:var(--paper-ink);font-weight:800;font-size:15px;margin:4px 2px">Совлиқ вазни, кг (ихтиёрий)</label><input id="cb_e" type="number" step="any" inputmode="decimal" min="0" style="background:var(--paper-2);color:var(--paper-ink)"><label style="display:block;color:var(--paper-ink);font-weight:800;font-size:15px;margin:4px 2px">Қўзиларнинг рақами</label><input id="cb_l" placeholder="масалан: 1, 2" oninput="this.setAttribute(\'data-own\',\'1\')" style="background:var(--paper-2);color:var(--paper-ink)"><div class="empty" style="text-align:left;padding:2px 2px 4px;font-size:12px">Нечта қўзи ёзсангиз, шу йилнинг кейинги рақамлари ўзи қўйилади. Хоҳласангиз ўзгартиринг.</div><label style="display:block;color:var(--paper-ink);font-weight:800;font-size:15px;margin:4px 2px">Изоҳ (ихтиёрий)</label><input id="cb_c" style="background:var(--paper-2);color:var(--paper-ink)"><button class="btn" style="width:100%;margin-top:8px">Сақлаш</button></form>';
   if(!L.length)return h+empty("Бу совлиқ ҳали туғмаган.");
   L.slice().sort(function(a,b){return String(b[0].d).localeCompare(String(a[0].d))}).forEach(function(x){var b=x[0];h+=zC(fd(b.d)+' · '+num(b.k)+' қўзи',cbWt(b)+(b.l?'Қўзилар: '+esc(b.l)+' · ':'')+(b.r&&cbRamName(b.r)?'Қўчқор: '+esc(cbRamName(b.r))+' · ':'')+esc(b.c||""),'',true,'del(\'lb\','+x[1]+')')});
   return h}
@@ -925,6 +1060,7 @@ function viewCB(){
   h+='<h2>Қўчқорлар рўйхати</h2>';
   RM.forEach(function(r,i){h+=zC(esc(r.n)+(r.t?' · '+esc(r.t):''),'Қўйилган: '+fd(r.d)+' · қўзилари: '+(rl[r.id]||0)+(r.c?' · '+esc(r.c):''),'',true,'del(\'ram\','+i+')')});
   return h}
+ if(cbup)return sqViewUp();
  if(cbm>=0){var mm=String(cbm+1).padStart(2,"0"),pre=YS+"-"+mm,LM=LY.filter(function(b){return String(b.d).indexOf(pre)===0}).sort(function(a,b){return String(a.d).localeCompare(String(b.d))}),ml=LM.reduce(function(a,b){return a+num(b.k)},0);
   h='<h1>Туғиш · '+RMN[cbm]+' '+Y+'</h1><div class="sum"><div><b>'+LM.length+'</b><span>туғиш</span></div><div><b class="inc">'+ml+'</b><span>қўзи</span></div></div>';
   if(!LM.length)return h+empty("Бу ойда туғиш йўқ. Туғишни совлиқнинг саҳифасида ёзасиз: бўлимни очиб, совлиқ рақамини босинг.");
@@ -932,9 +1068,10 @@ function viewCB(){
    h+='<div class="item" onclick="cbe='+Number(b.e)+';draw();window.scrollTo(0,0)" style="cursor:pointer"><div class="t"><b>'+esc(cbLbl(b.e))+((S.et||{})[b.e]?' · '+esc(S.et[b.e]):'')+'</b><small>'+(b.l?'Қўзилар: '+esc(b.l):'Қўзи рақами ёзилмаган')+(b.r&&cbRamName(b.r)?' · Қўчқор: '+esc(cbRamName(b.r)):'')+'</small></div><span class="inc">'+num(b.k)+' қўзи</span></div>'});
   return h}
  if(cbsec<0||cbsec>=SZ.length){cbsec=-1;
-  h='<h1>Чорвачилик: Туғиш назорати</h1>'+cbYrBar()+'<div class="sum"><div><b>'+(tN-tD)+'</b><span>совлиқ'+(tD?' ('+tD+' та ўлган)':'')+'</span></div><div><b>'+cbRamsIn(Y).length+'</b><span>қўчқор</span></div></div><div class="sum"><div><b class="inc">'+tDone+'</b><span>'+Y+' йилда туққан</span></div><div><b class="inc">'+tL+'</b><span>'+Y+' йилда қўзи</span></div></div>';
+  h='<h1>Чорвачилик: Туғиш назорати</h1>'+cbYrBar()+'<div class="sum"><div><b>'+(tN-tD)+'</b><span>совлиқ'+(tD?' ('+tD+' та ўлган)':'')+'</span></div><div><b>'+cbRamsIn(Y).length+'</b><span>қўчқор</span></div></div><div class="sum"><div><b class="inc">'+tDone+'</b><span>'+Y+' йилда туққан</span></div><div><b class="inc">'+tL+'</b><span>'+Y+' йилда қўзи</span></div></div>'+sqTopBlock();
   h+='<h2>Совлиқлар (бўлимлар)</h2><div class="tg" style="margin-bottom:10px">';
   T0.forEach(function(x,i){h+='<button class="tile" onclick="cbsec='+i+';cbq=\'\';draw();window.scrollTo(0,0)"><span class="tp" style="flex-direction:column"><b style="font-size:30px;line-height:1">'+(i+1)+'</b><i style="font-size:11px;font-style:normal;opacity:.75">бўлим</i></span><b>'+x.n+' та совлиқ</b><small class="inc">туққан '+x.done+' · қўзи '+x.lam+'</small>'+(x.dn?'<small>✝ '+x.dn+' та ўлган</small>':'')+'</button>'});
+  h+=sqUpTile();
   h+='<button class="tile" onclick="cbrm=1;draw();window.scrollTo(0,0)"><span class="tp" style="flex-direction:column"><b style="font-size:26px;line-height:1">♂</b><i style="font-size:11px;font-style:normal;opacity:.75">қўчқор</i></span><b>Қўчқорлар</b><small>'+cbRamsIn(Y).length+' та</small></button></div>';
   h+='<h2>Ойлар бўйича туғиш</h2><div class="tg tg4">';
   for(var m=0;m<12;m++){var pm=YS+"-"+String(m+1).padStart(2,"0"),bm=0,lm=0;LY.forEach(function(b){if(String(b.d).indexOf(pm)===0){bm++;lm+=num(b.k)}});
@@ -1045,7 +1182,7 @@ function viewC(){
  var tot=0,by={};S.c.forEach(function(d){tot+=num(d.k);by[d.t]=(by[d.t]||0)+num(d.k)});
  var h='<h1>Чорвачилик</h1><div class="sum"><div><b>'+fmt(nOn(rCur(),today())+tot)+'</b><span>бош (назоратдаги совлиқ: '+(cbN()-deadNow())+')</span></div></div>';
  var fr=fin("Чорвачилик",1);
- var T=[[lv('lvB',icL(100)),"Туғиш назорати",(S.lb||[]).length+" та туғиш","chp='b';cbe=0;cbsec=-1;cbm=-1;cbrm=0"],[lv('lvT',fwIcon("m",100)),"Озуқа омбори",fwTile(),"chp='f'"],[lv('lvF',icF(100)),"Озуқа рациони",fmt(Math.round(rCfg(rCur()).n>0?rDaily(rCfg(rCur())).cost/rCfg(rCur()).n*nOn(rCur(),today()):0))+" сўм/кун","rat=1;ratm=-1"],[icWL(100),"Ойлик",fmt(Math.round(rMonths()[rCur()].sal))+" сўм/ой","chp='w';cwm=-1"],[lv('lvS',icV(100)),"Сотиш",fmt(sm(S.cs))+" сўм","chs=1;chsm=-1"],[lv('lvQ',icX(100)),"Қўшимча харажатлар",(function(){var a=0;(S.cx||[]).forEach(function(d){if(d.t!=="k")a+=num(d.s)});return fmt(a)+" сўм"})(),"chx=1"],[icL(100),"Қўй тан нархи",(function(){var D=tnData(tnY);return D.n?fmt(D.avg)+" сўм/бош":"нарх ёзилмаган"})(),"chp='tn'"]];
+ var T=[[lv('lvB',icL(100)),"Туғиш назорати",(S.lb||[]).length+" та туғиш","chp='b';cbe=0;cbsec=-1;cbm=-1;cbrm=0;cbup=0;cbln=0"],[lv('lvT',fwIcon("m",100)),"Озуқа омбори",fwTile(),"chp='f'"],[lv('lvF',icF(100)),"Озуқа рациони",fmt(Math.round(rCfg(rCur()).n>0?rDaily(rCfg(rCur())).cost/rCfg(rCur()).n*nOn(rCur(),today()):0))+" сўм/кун","rat=1;ratm=-1"],[icWL(100),"Ойлик",fmt(Math.round(rMonths()[rCur()].sal))+" сўм/ой","chp='w';cwm=-1"],[lv('lvS',icV(100)),"Сотиш",fmt(sm(S.cs))+" сўм","chs=1;chsm=-1"],[lv('lvQ',icX(100)),"Қўшимча харажатлар",(function(){var a=0;(S.cx||[]).forEach(function(d){if(d.t!=="k")a+=num(d.s)});return fmt(a)+" сўм"})(),"chx=1"],[icL(100),"Қўй тан нархи",(function(){var D=tnData(tnY);return D.n?fmt(D.avg)+" сўм/бош":"нарх ёзилмаган"})(),"chp='tn'"]];
  var ord=S.cto||[],ix=function(t){var i=ord.indexOf(t[1]);return i<0?99:i};
  T=T.map(function(t,i){return {t:t,o:ix(t)*100+i}}).sort(function(a,b){return a.o-b.o}).map(function(x){return x.t});
  h+='<div class="tg" style="margin-bottom:10px">';
@@ -1059,6 +1196,7 @@ function bindC(){
  if($("rtf")){$("rtf").onsubmit=function(e){e.preventDefault();var r=RT(),v=rd("rtf",r);r.n=v.n;r.f=v.f;save();draw()};return}
  if($("cbsf")){$("cbsf").onsubmit=function(e){e.preventDefault();S.cbs=cbSz().map(function(n,i){var el=$("cbs_"+i);return el?Math.max(0,Math.min(999,Math.floor(Number(el.value))||0)):n});save();draw()};return}
  if($("crf")){$("crf").onsubmit=function(e){e.preventDefault();var n=$("cr_n").value.trim();if(!n)return;var R=cbRams();if(R.some(function(r){return String(r.n).toLowerCase()===n.toLowerCase()})){cbErr='«'+n+'» номли қўчқор аллақачон бор.';draw();return}var rid="r"+Date.now()+"_"+R.length;while(R.some(function(r){return r.id===rid}))rid+="x";R.push({id:rid,n:n,t:$("cr_t").value.trim(),d:$("cr_d").value||today(),c:$("cr_c").value.trim()});save();draw()};return}
+ if($("sqlf")){$("sqlf").onsubmit=sqLinkSubmit;if(sqPk){$("sq_s").value=String(sqPk[0]);$("sq_n").value=sqPk[1];sqPk=null}else sqGuess();return}
  if($("cbf")){$("cbf").onsubmit=function(e){e.preventDefault();S.et=S.et||{};var tv=$("cb_t").value.trim(),dup=null;if(tv)Object.keys(S.et).forEach(function(q){if(q!==String(cbe)&&String(S.et[q]).toLowerCase()===tv.toLowerCase())dup=q});if(dup){cbErr='Бу қулоқ рақами «'+tv+'» аллақачон совлиқ № '+dup+' га берилган.';draw();return}cbErr='';if(tv)S.et[cbe]=tv;else delete S.et[cbe];S.ep=S.ep||{};var pv=Math.max(0,Math.round(Number($("cb_p").value)||0));if(pv>0)S.ep[cbe]={s:String(pv),y:Math.max(2026,Math.min(2030,Number($("cb_py").value)||YC()))};else delete S.ep[cbe];S.lb=S.lb||[];var k=Number($("cb_k").value)||0;if(k<1){save();draw();return}var bd=$("cb_d").value||today(),ln=cbNums($("cb_l").value),y4=bd.slice(0,4),dl=[];S.lb.forEach(function(b){if(String(b.d||"").slice(0,4)===y4)cbNums(b.l).forEach(function(x){if(ln.indexOf(x)>=0)dl.push(x)})});if(dl.length){cbErr=y4+' йилда '+dl.join(", ")+' рақамли қўзи аллақачон бор.';save();draw();return}var it={e:String(cbe),d:bd,k:String(k),l:ln.join(", "),c:$("cb_c").value.trim(),ew:Number($("cb_e").value)||0};if($("cb_r")&&$("cb_r").value)it.r=$("cb_r").value;S.lb.push(it);save();draw()};return}
  if($("fwf")){fwSel();$("fwf").onsubmit=function(e){e.preventDefault();var n=$("fw_n").value,pr=fwPress(n),q=0,w=0,kg;if(pr){q=Number($("fw_q").value)||0;w=Number($("fw_w").value)||0;kg=q*w}else kg=Number($("fw_k").value)||0;if(!(kg>0))return;S.fw=S.fw||[];var it={n:n,d:$("fw_d").value||today(),k:String(Math.round(kg*1000)/1000)};if(pr){it.q=String(q);it.w=String(w);S.fwb=S.fwb||{};S.fwb[n]=String(w)}S.fw.push(it);save();draw()};return}
  if($("cwmf")){$("cwmf").onsubmit=function(e){e.preventDefault();var out=cmRead(),t=0;out.forEach(function(w){t+=w.s});cwmSet(t,out)};return}
@@ -1329,11 +1467,11 @@ function draw(){
  var home=isHome();$("app").innerHTML=hdr(home)+(home?todayCard()+agentCard():'')+V[tab][0]();V[tab][1]();
  $("nav").innerHTML=TABS.map(function(t){return'<button class="'+(t[0]===tab?'on':'')+'" onclick="go(\''+t[0]+'\')">'+t[1]+'</button>'}).join("")}
 var kc=null,KK=[],cd="",cy=new Date().getFullYear(),cmn=new Date().getMonth();function openK(i){psz=0;pzm=0;cd="";dsel="";zsub=false;usub=false;zm=0;um=0;psub=false;pm=0;qsub=false;qm=0;rsub=false;rm=0;tsub=false;tm=0;lwsub=false;lwm=0;lhsub=false;lhm=0;qxv=false;qxm=0;kc=i<0?null:KK[i];draw();window.scrollTo(0,0)}
-function go(t){kc=null;mfc="";chv=false;qrv=false;qxv=false;qxm=0;lhsub=false;lhm=0;rat=0;ratm=-1;chs=0;chsm=-1;chx=0;chp='';cbe=0;cbsec=-1;cbm=-1;cbrm=0;cbq='';cwm=-1;tab=t;draw();window.scrollTo(0,0)}
+function go(t){kc=null;mfc="";chv=false;qrv=false;qxv=false;qxm=0;lhsub=false;lhm=0;rat=0;ratm=-1;chs=0;chsm=-1;chx=0;chp='';cbe=0;cbsec=-1;cbm=-1;cbrm=0;cbup=0;cbln=0;cbq='';cwm=-1;tab=t;draw();window.scrollTo(0,0)}
 draw();try{localStorage.removeItem("ml-live-try")}catch(e){}
 /* ===== Телефоннинг "орқага" тугмаси: саҳифадан саҳифага орқага қайтиш ===== */
 var NAV=(function(){
- var KEYS="tab kc mfc chv qrv rat ratm chs chsm chx chp cbe cbsec cbm cbrm cwm psz pzm zsub usub zm um psub pm qsub qm rsub rm tsub tm lwsub lwm lhsub lhm qxv qxm qxy tnY cd".split(" ");
+ var KEYS="tab kc mfc chv qrv rat ratm chs chsm chx chp cbe cbsec cbm cbrm cbup cbln cwm psz pzm zsub usub zm um psub pm qsub qm rsub rm tsub tm lwsub lwm lhsub lhm qxv qxm qxy tnY cd".split(" ");
  var st=[],busy=0,skip=0,on=true,lastY=0,H=window.history;
  function snap(){var o={};KEYS.forEach(function(k){o[k]=window[k]});return o}
  function key(o){return JSON.stringify(KEYS.map(function(k){return k==="cd"?!!o[k]:(o[k]===undefined?null:o[k])}))}

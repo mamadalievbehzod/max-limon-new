@@ -2,9 +2,9 @@
 // Qoida: internet bo'lsa HAR DOIM eng yangi kod olinadi (tarmoq birinchi),
 // internet bo'lmasa oxirgi saqlangan nusxa ochiladi. Eski kod "yopishib" qolmaydi.
 // Ma'lumotlar (localStorage) bu faylga bog'liq emas, ularga tegmaydi.
-var VER = "dca66aa-20261213054912";
+var VER = "2989994-20261213061849";
 var CACHE = "max-limon-" + VER;
-var CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"];
+var CORE = ["./", "./index.html", "./jsQR.js", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"];
 
 self.addEventListener("install", function (e) {
   self.skipWaiting();
