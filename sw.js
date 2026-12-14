@@ -2,7 +2,7 @@
 // Qoida: internet bo'lsa HAR DOIM eng yangi kod olinadi (tarmoq birinchi),
 // internet bo'lmasa oxirgi saqlangan nusxa ochiladi. Eski kod "yopishib" qolmaydi.
 // Ma'lumotlar (localStorage) bu faylga bog'liq emas, ularga tegmaydi.
-var VER = "114801c-20261214185704";
+var VER = "d15ed8e-20261214190033";
 var CACHE = "max-limon-" + VER;
 var CORE = ["./", "./index.html", "./jsQR.js", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"];
 

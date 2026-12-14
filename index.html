@@ -378,7 +378,7 @@ function viewPGr(){
  var vg={},vp=null,VK=Object.keys(S.pvol).filter(function(k){return k.indexOf(CUR+"-")===0&&/-\d{4}-\d{2}$/.test(k)}).sort(),VL=VK.length?pvVol(S.pvol[VK[VK.length-1]]).tot:0;VK.forEach(function(k){if(k.slice(-7)<YR+"-")vp=pvVol(S.pvol[k]).tot});vo.forEach(function(q){vg[q]=vp===null?null:vv[q].tot-vp;vp=vv[q].tot});
  var last=A.length?num(A[A.length-1][0].k):0,first=A.length?num(A[0][0].k):0,tg=last-first,omN=(function(){var o={};A.forEach(function(p){o[String(p[0].d||"").slice(0,7)]=1});return Object.keys(o).length})(),avg=omN>1?tg/(omN-1):0;
  if(!pzm){
-  h='<h1>'+CUR+': Ўлчов</h1><div class="sum"><div><b>'+(A.length?fcm(last):"—")+'</b><span>охирги ўлчам, см</span></div><div><b class="inc">'+(A.length?"+"+fcm(tg):"—")+'</b><span>жами ўсиш, см</span></div></div><div class="sum"><div><b>'+(omN>1?"+"+fcm(avg):"—")+'</b><span>ўртача ойлик ўсиш, см</span></div></div><div class="sum"><div><b>'+(VK.length?fm3(VL):"—")+'</b><span>ҳозирги ёғоч ҳажми, м³</span></div><div><b class="inc">'+(VK.length>1?"+"+fm3(VL-pvVol(S.pvol[VK[0]]).tot):"—")+'</b><span>жами ўсиш, м³</span></div></div>'+yrBar()+'<div class="tg tg4">';
+  h='<h1>'+CUR+': Ўлчов</h1><div class="sum"><div><b>'+(A.length?fcm(last):"—")+'</b><span>охирги ўлчам, см</span></div><div><b class="inc">'+(A.length?"+"+fcm(tg):"—")+'</b><span>жами ўсиш, см</span></div></div><div class="sum"><div><b>'+(omN>1?"+"+fcm(avg):"—")+'</b><span>ўртача ойлик ўсиш, см</span></div></div><div class="sum"><div><b>'+(VK.length?fm3(VL):"—")+'</b><span>ҳозирги ёғоч ҳажми, м³</span></div><div><b class="inc">'+(VK.length>1?"+"+fm3(VL-pvVol(S.pvol[VK[0]]).tot):"—")+'</b><span>жами ўсиш, м³</span></div></div>'+(CUR==="Павлония"?'<button class="tile" style="width:100%;flex-direction:row;justify-content:space-between;align-items:center;margin:0 0 10px;padding:14px 16px" onclick="pzGo(8)"><b style="font-size:16px">Қаторлар ўлчами</b><small>'+pvqRows().length+' қатор ›</small></button>':'')+yrBar()+'<div class="tg tg4">';
   for(var m=1;m<=12;m++){var g=gr[m];h+='<button class="tile" onclick="pzMon('+m+')"><span class="tp" style="flex-direction:column"><b style="font-size:15px;line-height:1.1">'+MN[m-1]+'</b></span><b>'+(mv[m]!==undefined?fcm(mv[m])+' см':"—")+'</b><small class="inc">'+(g===null||g===undefined?"":(g>=0?"+":"−")+fcm(Math.abs(g)))+'</small>'+(vv[m]?'<small>'+fm3(vv[m].tot)+' м³</small>':'')+'</button>'}
   return h+'</div>'}
  var lastd=new Date(YR,pzm,0).getDate(),dv=today();if(dv.indexOf(pre)!==0)dv=pre+"-01";
@@ -390,6 +390,21 @@ var vr=S.pvol[CUR+"-"+pre],vc=vv[pzm],trees=pvTrees();
  if(vc){h+='<div class="sum"><div><b>'+fm3a(vc.one)+'</b><span>1 туп ҳажми, м³</span></div><div><b class="inc">'+fm3(vc.tot)+'</b><span>жами ёғоч, м³ ('+fmt(trees)+' туп)</span></div></div><div class="sum"><div><b class="inc">'+(vg[pzm]===null||vg[pzm]===undefined?"—":(vg[pzm]>=0?"+":"−")+fm3(Math.abs(vg[pzm])))+'</b><span>олдинги ойдан ўсиш, м³</span></div><div><b>'+num(vr.n)+'</b><span>ўлчанган туп</span></div></div>'}
  h+='<form id="pvf" style="background:#fff;border-radius:14px;padding:12px;margin-bottom:12px"><label style="display:block;color:var(--paper-mut);font-size:13px;margin:4px 2px">Ўлчанган туп сони (5 га майдондан)</label><input id="pv_n" type="number" inputmode="numeric" min="1" value="'+(vr?num(vr.n):60)+'" style="background:var(--paper-2);color:var(--paper-ink)"><label style="display:block;color:var(--paper-mut);font-size:13px;margin:4px 2px">Ўртача диаметр (кўкрак баландлигида), см</label><input id="pv_d" type="number" step="any" inputmode="decimal" min="0" required value="'+(vr?vr.d:'')+'" style="background:var(--paper-2);color:var(--paper-ink)"><label style="display:block;color:var(--paper-mut);font-size:13px;margin:4px 2px">Ўртача баландлик, м</label><input id="pv_h" type="number" step="any" inputmode="decimal" min="0" required value="'+(vr?vr.h:'')+'" style="background:var(--paper-2);color:var(--paper-ink)"><label style="display:block;color:var(--paper-mut);font-size:13px;margin:4px 2px">Шакл коэффициенти (одатда 0,5)</label><input id="pv_f" type="number" step="any" inputmode="decimal" min="0.1" max="1" value="'+(vr?vr.f:0.5)+'" style="background:var(--paper-2);color:var(--paper-ink)"><button class="btn" style="width:100%;margin-top:8px">'+(vr?'Янгилаш':'Ҳисоблаш')+'</button>'+(vr?'<button type="button" class="btn" style="width:100%;margin-top:6px;background:transparent;color:var(--neg);border:1px solid #c0392b" onclick="delete S.pvol[CUR+\'-'+pre+'\'];save();draw()">Бу ой ҳисобини ўчириш</button>':'')+'</form>';
  return h}
+/* ===== Павлония қаторлари ўлчами: 72 қатор (Бехзоднинг «Павлония 2025й» дафтаридан). Ҳар қатор: туп сони, ўлчам (см), ҳажм (м³). S.pvqr={r:[{q,t,cm,m3,d}]} ===== */
+var PVQ0=[90,117,62,64,66,67,67,67,65,65,58,60,55,60,50,58,60,60,62,62,62,62,60,70,70,70,70,75,70,70,70,65,65,45,45,45,45,50,50,55,60,60,63,65,60,60,60,60,62,55,55,60,60,60,55,56,55,55,60,60,58,55,55,55,50,45,33,30,25,10,15,80];
+function pvqRows(){if(!S.pvqr||!S.pvqr.r||!S.pvqr.r.length){S.pvqr={r:PVQ0.map(function(t,i){return{q:i+1,t:String(t),cm:"",m3:"",d:""}})};save()}return S.pvqr.r}
+function pvqSum(){var R=pvqRows(),t=0,n=0,v=0;R.forEach(function(r){t+=num(r.t);if(String(r.cm||"")!==""||String(r.m3||"")!==""){n++;v+=num(r.m3)}});
+ return '<div><b>'+R.length+'</b><span>қатор</span></div><div><b>'+fmt(t)+'</b><span>жами туп</span></div><div><b class="inc">'+n+'</b><span>ўлчанган қатор</span></div>'+(v?'<div><b>'+fm3(v)+'</b><span>жами м³</span></div>':'')}
+function pvqSet(i,f,el){var R=pvqRows(),r=R[i];if(!r)return;var v=String(el.value||"").trim().replace(",",".");if(v!==""&&!(Number(v)>=0)){el.value=r[f]||"";return}r[f]=v;if(f!=="t")r.d=(r.cm!==""||r.m3!=="")?today():"";save();var e=$("pvq_sum");if(e)e.innerHTML=pvqSum();var w=$("pvq_d"+i);if(w)w.textContent=r.d?r.d.split("-").reverse().join("."):""}
+function viewPVQ(){var R=pvqRows(),IS='style="width:100%;min-width:0;background:var(--paper-2);color:var(--paper-ink);padding:9px 6px;font-size:16px;text-align:center;border-radius:10px"';
+ var h='<h1>Павлония: қаторлар ўлчами</h1><div class="sum" id="pvq_sum">'+pvqSum()+'</div>'+
+ '<div style="color:var(--mut);font-size:13px;margin:-4px 2px 10px">Ҳар қаторнинг туп сони дафтардан олинди. Ўлчанган қаторга см ва м³ ни ёзинг, ўзи сақланади.</div>'+
+ '<div style="background:#fff;border-radius:14px;padding:8px 10px;margin-bottom:12px"><div style="display:grid;grid-template-columns:62px 1fr 1fr 1fr;gap:6px;padding:4px 0 6px;color:var(--paper-mut);font-size:12px;text-align:center;border-bottom:1px solid var(--paper-2)"><span style="text-align:left">Қатор</span><span>Туп</span><span>Ўлчам, см</span><span>Ҳажм, м³</span></div>';
+ R.forEach(function(r,i){h+='<div style="display:grid;grid-template-columns:62px 1fr 1fr 1fr;gap:6px;align-items:center;padding:5px 0;border-bottom:1px solid var(--paper-2)"><span style="color:var(--paper-ink)"><b>'+r.q+'</b>-қатор<small id="pvq_d'+i+'" style="display:block;color:var(--paper-mut);font-size:11px">'+(r.d?esc(r.d.split("-").reverse().join(".")):"")+'</small></span>'+
+  '<input type="number" inputmode="numeric" min="0" aria-label="'+r.q+'-қатор туп сони" value="'+esc(r.t)+'" onchange="pvqSet('+i+',\'t\',this)" '+IS+'>'+
+  '<input type="number" step="any" inputmode="decimal" min="0" placeholder="—" aria-label="'+r.q+'-қатор ўлчами, см" value="'+esc(r.cm||"")+'" onchange="pvqSet('+i+',\'cm\',this)" '+IS+'>'+
+  '<input type="number" step="any" inputmode="decimal" min="0" placeholder="—" aria-label="'+r.q+'-қатор ҳажми, м³" value="'+esc(r.m3||"")+'" onchange="pvqSet('+i+',\'m3\',this)" '+IS+'></div>'});
+ return h+'</div>'}
 function viewPW(){
  S[PX("w")]=S[PX("w")]||[];
  var MN=["Январ","Феврал","Март","Апрел","Май","Июн","Июл","Август","Сентябр","Октябр","Ноябр","Декабр"];
@@ -401,6 +416,7 @@ function viewPW(){
 function viewPZ(){
  if(psz===5)return viewPS();
  if(psz===6)return viewPGr();
+ if(psz===8&&CUR==="Павлония")return viewPVQ();
  if(psz===3)return viewPW();
  if(psz===7)return viewHW(PX("h"),CUR,pzm,"pzMon");
  var K=psz===1?PX("z"):psz===4?PX("q"):PX("o"),T=psz===1?"Заҳарлаш":psz===4?"Қўшимча харажатлар":"Минерал ўғит",PH=psz===1?"Қайси дори ёки қандай ҳашорат?":psz===4?"Нимага харажат?":"Қайси ўғит (NPK, карбамид...)";
@@ -1495,7 +1511,7 @@ function crumbs(){var a=[],G=function(t){return"go('"+t+"',1);"};
  else if(tab==="x")a.push(["Нусха",""]);
  else if(tab==="c")a.push(["Чорвачилик",""]);
  else{a.push(["Бош саҳифа",G("f")+"draw()"]);
-  if(kc)a.push([kc,""]);
+  if(kc){a.push([kc,"psz=0;pzm=0;draw()"]);if(psz===6||psz===8){a.push(["Ўлчов","psz=6;pzm=0;draw()"]);if(psz===8)a.push(["Қаторлар ўлчами",""])}}
   else if(qxv)a.push(["Қўшимча харажатлар",""]);
   else if(qrv)a.push(["QR код",""]);
   else if(chv){var C=G("f")+"chv=true;";a.push(["Чорвачилик",C+"draw()"]);
