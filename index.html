@@ -159,6 +159,8 @@ html.pav{--band:#1F8A4C;--band-mut:#D9F5E3;--head:#15803D}
 .hb.home{padding-bottom:52px}
 .hbt{display:flex;align-items:center;gap:9px;font:800 15px/1 var(--f-head);letter-spacing:.02em}
 .hbl{width:32px;height:32px;border-radius:50%;background:#FACC15;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.wbk{margin-left:auto;background:rgba(255,255,255,.16);color:inherit;border:1px solid rgba(255,255,255,.35);border-radius:999px;font:700 14px/1 var(--f-body);padding:8px 14px;cursor:pointer}
+.wbk:hover{background:rgba(255,255,255,.26)}
 .hbg{margin:16px 0 0;font:800 21px/1.25 var(--f-head);color:#fff}
 .hbd{margin:3px 0 0;font-size:13px;color:var(--band-mut)}
 .agt{background:#fff;border:1px solid var(--line);border-radius:14px;margin:6px 2px;padding:10px 14px;box-shadow:var(--sh-2)}.agt summary{cursor:pointer;display:flex;flex-direction:column;gap:2px;font-weight:700;list-style:none}.agt summary::-webkit-details-marker{display:none}.agt summary em{font-style:normal;font-size:13px;font-weight:600}.agb{margin-top:8px;font-size:14px}.agb p{margin:6px 0 2px}.agb ul{margin:2px 0 4px 18px;padding:0;color:var(--exp);font-size:13px}
@@ -1326,7 +1328,7 @@ function viewRep(){var ys=repYears();if(ys.indexOf(repY)<0)repY=Number(today().s
  h+='<h2>Telegram бот ёзувлари</h2><div class="empty" style="padding:0 0 6px">@Maxlimon_bot\'га ёзилган харажат ва киримларни дастурга қўшиш.</div><button class="qrl" onclick="tgOpen()">📥 Telegram ботдан юклаш</button>';
  h+='<h2>Захира нусха</h2><div class="empty" style="padding:0 0 6px">Бутун маълумотингиз шу қурилма хотирасида туради. Ойига бир марта файлга сақлаб қўйинг.</div><div class="rbtn"><button class="rx" onclick="bkSave()">💾 Файлга сақлаш</button><button class="rp" onclick="go(\'x\')">📋 Матн сифатида</button></div><label class="empty" style="display:block;padding:6px 0 2px">Файлдан тиклаш:</label><input type="file" accept=".json,.bin,.txt,application/json,application/octet-stream,text/plain,*/*" onchange="bkPick(this)" style="width:100%">'+(bkMsg||bkTmp?'<div id="bkm" style="margin-top:6px">'+(bkMsg?'<div class="empty" style="padding:6px 0;font-weight:700;color:var(--ink)">'+esc(bkMsg)+'</div>':'')+(bkTmp?'<button class="btn" style="width:100%" onclick="bkGo()">Тиклаш (ҳозирги маълумот алмашади)</button>':'')+'</div>':'');
  var sc=syCfg();
- h+='<h2>Телефонлар орасида синхронлаш</h2><div class="empty" style="padding:0 0 6px">Асосий телефонда «Булутга юбориш», иккинчи телефонда «Булутдан олиш» ни босинг. Маълумот Google Drive\'даги битта файлда туради.</div><input id="sy_u" placeholder="Ҳавола (https://script.google.com/...)" value="'+esc(sc.u||"")+'" style="width:100%;margin-bottom:6px"><input id="sy_k" placeholder="Калит" value="'+esc(sc.k||"")+'" style="width:100%;margin-bottom:6px"><div class="rbtn"><button class="rx" onclick="syUp()">'+(syAsk?'✔ Тасдиқлаш':'⬆ Булутга юбориш')+'</button><button class="rp" onclick="syDown()">⬇ Булутдан олиш</button></div><div id="sym" class="empty" style="padding:6px 0">'+esc(syMsg)+'</div>';
+ h+='<h2>Қурилмалар орасида синхронлаш</h2><div class="empty" style="padding:0 0 6px">Асосий телефонда «Булутга юбориш», ноутбук ёки иккинчи телефонда «Булутдан олиш» ни босинг. Маълумот Google Drive\'даги битта файлда туради. Икки қурилмада ҳавола ва калит бир хил бўлиши керак.</div><input id="sy_u" placeholder="Ҳавола (https://script.google.com/...)" value="'+esc(sc.u||"")+'" style="width:100%;margin-bottom:6px"><input id="sy_k" placeholder="Калит" value="'+esc(sc.k||"")+'" style="width:100%;margin-bottom:6px"><div class="rbtn"><button class="rx" onclick="syUp()">'+(syAsk?'✔ Тасдиқлаш':'⬆ Булутга юбориш')+'</button><button class="rp" onclick="syDown()">⬇ Булутдан олиш</button></div><button class="qrl" onclick="syShare()">📤 Ҳавола ва калитни бошқа қурилмага юбориш</button><div id="sym" class="empty" style="padding:6px 0">'+esc(syMsg)+'</div>';
  h+=(window.MLU?MLU.card():"");
  h+='<div id="bkb">';
  h+='</div>';
@@ -1336,24 +1338,41 @@ function repMsg(t){rmsg=t;var e=$("rm");if(e)e.textContent=t}
 var bkTmp=null,bkMsg="";
 var SYK="dehqon-sync",syMsg="",syAsk=false;
 function syCfg(){try{return JSON.parse(localStorage.getItem(SYK)||"{}")||{}}catch(e){return{}}}
-function sySet(){var c={u:(($("sy_u")||{}).value||"").trim(),k:(($("sy_k")||{}).value||"").trim()};try{localStorage.setItem(SYK,JSON.stringify(c))}catch(e){}return c}
+function sySet(){var u=(($("sy_u")||{}).value||"").replace(/\s+/g,""),k=(($("sy_k")||{}).value||"").trim(),i=u.indexOf("#k=");
+ if(i>=0){if(!k)k=decodeURIComponent(u.slice(i+3));u=u.slice(0,i)}
+ var c={u:u,k:k};if($("sy_u"))$("sy_u").value=u;if($("sy_k"))$("sy_k").value=k;try{localStorage.setItem(SYK,JSON.stringify(c))}catch(e){}return c}
+/* ҳавола тўғрими: тўлиқ https://script.google.com/macros/s/.../exec бўлиши керак */
+function syBad(u){if(/…|\.\.\./.test(u))return"Ҳавола тўлиқ эмас («...» бор). Асосий телефондаги тўлиқ ҳаволани нусхалаб қўйинг.";
+ if(/\/dev$/.test(u))return"Бу «/dev» ҳавола. Apps Script'да «Deploy» қилингандаги «/exec» билан тугайдиган ҳаволани қўйинг.";
+ if(!/^https:\/\/script\.google\.com\/(a\/macros\/[^\/]+|macros)\/s\/[A-Za-z0-9_-]{20,}\/exec$/.test(u))return"Ҳавола нотўғри. У https://script.google.com/macros/s/ билан бошланиб, /exec билан тугаши керак.";return""}
+function syErr(j){var e=j&&j.err;return e==="key"?"Калит нотўғри (скриптдаги KEY билан бир хил эмас)":e==="quota"?"Google Drive хотираси тўла, шунинг учун ёзилмади. Google хотирасида жой бўшатинг.":e==="drive"?"Google Drive хатоси: "+(j.msg||"номаълум"):"Хато: "+(e||"номаълум")}
+var SYNET="Google'дан жавоб келмади. Сабаби: ҳавола эскирган, скрипт «Anyone» (ҳамма) учун очилмаган ёки скриптда хато (масалан Google Drive тўла).";
+async function syJson(r){var t=await r.text();try{return JSON.parse(t)}catch(e){return{ok:false,err:/<html|<!DOCTYPE/i.test(t)?"Google хато саҳифа қайтарди (скрипт «Anyone» учун очилмаган ёки ичида хато)":"жавоб тушунарсиз"}}}
+/* ҳавола ва калитни бошқа қурилмага юбориш учун битта қатор */
+async function syShare(){var c=sySet();if(!c.u||!c.k){syBusy("Аввал ҳавола ва калитни ёзинг");return}var b=syBad(c.u);if(b){syBusy(b);return}
+ var t=c.u+"#k="+encodeURIComponent(c.k),C=window.Capacitor,P=C&&C.Plugins;
+ try{if(isNat()&&P&&P.Share){await P.Share.share({title:"Max - Limon булут",text:t});syBusy("Юборилди. Иккинчи қурилмада бу қаторни «Ҳавола» майдонига қўйинг.");return}}catch(e){}
+ try{await navigator.clipboard.writeText(t);syBusy("Нусхаланди. Иккинчи қурилмада «Ҳавола» майдонига қўйинг (калит ўзи тушади).");return}catch(e){}
+ syBusy("Шу қаторни нусхалаб иккинчи қурилмага юборинг: "+t)}
 function syBusy(t){syMsg=t;var e=$("sym");if(e)e.textContent=t}
 function syFmt(t){var d=new Date(t);return String(d.getDate()).padStart(2,"0")+"."+String(d.getMonth()+1).padStart(2,"0")+"."+d.getFullYear()+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}
 function bkShow(){draw();var e=$("bkm")||$("bkb");if(e&&e.scrollIntoView)e.scrollIntoView({block:"center"})}
 async function syUp(){var c=sySet();if(!c.u||!c.k){syBusy("Ҳавола ва калитни ёзинг");return}
+ var bad=syBad(c.u);if(bad){syAsk=false;syBusy(bad);return}
  if(!syAsk){syAsk=true;syMsg="Булутдаги маълумот шу телефондаги билан алмашади. Тасдиқлаш учун яна босинг.";draw();return}
  syAsk=false;syBusy("Юборилмоқда…");
- try{var r=await fetch(c.u,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({key:c.k,data:S})});var j=await r.json();
-  syMsg=j.ok?"Юборилди: "+syFmt(j.t):(j.err==="key"?"Калит нотўғри":"Хато: "+(j.err||"номаълум"))}
- catch(e){syMsg="Юборилмади. Интернетни ва ҳаволани текширинг."}
+ try{var r=await fetch(c.u,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({key:c.k,data:S})});var j=await syJson(r);
+  syMsg=j.ok?"Юборилди: "+syFmt(j.t):"Юборилмади. "+syErr(j)}
+ catch(e){syMsg="Юборилмади. "+(navigator.onLine===false?"Интернет йўқ.":SYNET)}
  draw()}
 async function syDown(){var c=sySet();syAsk=false;if(!c.u||!c.k){syBusy("Ҳавола ва калитни ёзинг");return}
+ var bad=syBad(c.u);if(bad){syBusy(bad);return}
  syBusy("Олинмоқда…");
- try{var r=await fetch(c.u+(c.u.indexOf("?")<0?"?":"&")+"key="+encodeURIComponent(c.k));var j=await r.json();
-  if(!j.ok){syMsg=j.err==="key"?"Калит нотўғри":"Хато: "+(j.err||"номаълум");draw();return}
+ try{var r=await fetch(c.u+(c.u.indexOf("?")<0?"?":"&")+"key="+encodeURIComponent(c.k));var j=await syJson(r);
+  if(!j.ok){syMsg="Олинмади. "+syErr(j);draw();return}
   if(!j.data||!j.data.f||!j.data.k){syMsg="Булутда ҳали маълумот йўқ. Аввал асосий телефондан юборинг.";draw();return}
   bkTmp=j.data;syMsg="Олинди.";bkMsg="Булутда: "+syFmt(j.t)+" даги маълумот ("+(j.data.m||[]).length+" та молия ёзуви). Тикласангиз, ҳозирги маълумот алмашади.";bkShow()}
- catch(e){syMsg="Олинмади. Интернетни ва ҳаволани текширинг.";draw()}}
+ catch(e){syMsg="Олинмади. "+(navigator.onLine===false?"Интернет йўқ.":SYNET);draw()}}
 function bkSave(){repSave("Max-Limon-zaxira-"+today()+".json",new Blob([JSON.stringify(S)],{type:"application/json"}))}
 function bkParse(t){t=String(t||"").replace(/^﻿/,"").trim();var i=t.indexOf("{"),j=t.lastIndexOf("}");if(i<0||j<i)return null;var o=JSON.parse(t.slice(i,j+1));if(o&&o.data&&o.data.f&&!o.f)o=o.data;if(!o||typeof o!=="object"||!Array.isArray(o.f))return null;if(!Array.isArray(o.m))o.m=[];if(!Array.isArray(o.k)||!o.k.length)delete o.k;return o}
 function bkCnt(o){var n=0;Object.keys(o||{}).forEach(function(k){if(Array.isArray(o[k]))n+=o[k].length});return n}
@@ -1418,9 +1437,12 @@ function repPdf(){var P=repPages(),enc=new TextEncoder(),parts=[],off=0,xr=[];
 
 var V={r:[viewRep,bindR],f:[viewF,bindF],c:[viewC,bindC],m:[viewM,bindM],n:[viewN,bindN],x:[viewX,bindX]};
 var WD=["якшанба","душанба","сешанба","чоршанба","пайшанба","жума","шанба"],MN2=["январ","феврал","март","апрел","май","июн","июл","август","сентябр","октябр","ноябр","декабр"];
+/* Компьютер/веб: экранда «‹ Орқага» тугмаси (Android APK'да йўқ, у ерда телефон тугмаси ишлайди) */
+function isNat(){try{var C=window.Capacitor;return !!(C&&C.isNativePlatform&&C.isNativePlatform())}catch(e){return false}}
+function webBack(){if(window.NAV&&NAV.depth()>1&&NAV.back())return;go("f")}
 function isHome(){return tab==="f"&&!kc&&!chv&&!qrv&&!qxv}
 function hdr(home){var t=new Date(),h=t.getHours(),g=h<5?"Хайрли тун":h<11?"Хайрли тонг":h<18?"Хайрли кун":"Хайрли кеч";
- return '<header class="hb'+(home?' home':'')+'"><div class="hbt"><span class="hbl">'+lmSvg(26)+'</span>'+APP+'</div>'+(home?'<p class="hbg">'+g+', Бехзод</p><p class="hbd">'+t.getDate()+' '+MN2[t.getMonth()]+', '+WD[t.getDay()]+'</p>':'')+'</header>'}
+ return '<header class="hb'+(home?' home':'')+'"><div class="hbt"><span class="hbl">'+lmSvg(26)+'</span>'+APP+(home||isNat()?'':'<button class="wbk" onclick="webBack()" aria-label="Орқага">‹ Орқага</button>')+'</div>'+(home?'<p class="hbg">'+g+', Бехзод</p><p class="hbd">'+t.getDate()+' '+MN2[t.getMonth()]+', '+WD[t.getDay()]+'</p>':'')+'</header>'}
 /* barcha sanali yozuvlar: [sana, summa, kirim?] */
 /* ойлик ёзуви (lw/pw/aw) қайси ойга тегишли: "YYYY-MM" (ёзилган кун эмас) */
 function wMo(k,d){if(!d||(k!=="lw"&&k!=="pw"&&k!=="aw"))return null;var m=Number(String(d.m));if(!(m>=1&&m<=12))return null;return wmYr(k,d)+"-"+String(m).padStart(2,"0")}
