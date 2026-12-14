@@ -340,6 +340,8 @@ function pvM3(){pvsSeed();var c0=CUR;CUR="Павлония";S.pvol=S.pvol||{};va
  CUR=c0;return L}
 function pvM3Y(y){var A=pvM3(),R=A.filter(function(x){return x.y===y}),bef=A.filter(function(x){return x.y<y}),last=A.length?A[A.length-1]:null;
  var add=R.length?R[R.length-1].v-(bef.length?bef[bef.length-1].v:R[0].v):0;return{rows:R,add:add,last:last,all:A}}
+/* Молия › Павлония кирими ёнида: шу йилгача бўлган охирги ўлчов ҳажми (м³), пул йиғиндиларига қўшилмайди */
+function pvKirM3(y){var A=pvM3().filter(function(x){return x.y<=y});return A.length?A[A.length-1]:null}
 function pvAdd(x){return x.add===null?"биринчи ўлчов":(x.add>=0?"+":"−")+fmt(Math.abs(Math.round(x.add)))}
 function pvM3Html(y,tag){var P=pvM3Y(y),h='<h2>Павлония ёғоч ҳажми, м³</h2>';
  if(!P.all.length)return h+empty("Ҳали ўлчов йўқ.");
@@ -1375,7 +1377,8 @@ function viewM(){
   var h='<h1>'+(mfc==="Бошқа"?"Бошқа":secIc(mfc,36)+" "+esc(mfc))+'</h1>'+yrBar();
   h+='<div class="sum"><div><b class="inc">'+fmt(r.inc)+'</b><span>кирим</span></div><div><b class="exp">'+fmt(r.exp)+'</b><span>чиқим</span></div></div><div class="sum"><div><b class="'+(b>=0?'inc':'exp')+'">'+fmt(b)+' сўм</b><span>фойда / зарар</span></div></div>';
   if(mfc==="Павлония")h+=pvM3Html(YR);
-  h+='<h2>Кирим</h2>'+(r.incL.length?((mfc==="Павлония"||mfc==="Олма")?pvLines(r.incL,1):finLines(r.incL,"inc","+")):empty("Кирим йўқ."));
+  var km=mfc==="Павлония"?pvKirM3(YR):null;
+  h+='<h2>Кирим</h2>'+(km?'<div class="item"><div class="t"><b>Ёғоч ҳажми (охирги ўлчов)</b><small>'+esc(km.dt||km.k)+' · пулга қўшилмайди</small></div><span class="m3c">'+fmt(Math.round(km.v))+' м³</span></div>':'')+(r.incL.length?((mfc==="Павлония"||mfc==="Олма")?pvLines(r.incL,1):finLines(r.incL,"inc","+")):empty("Кирим йўқ."));
   h+='<h2>Чиқим</h2>'+((r.expL.length||mfc==="Чорвачилик")?((mfc==="Павлония"||mfc==="Олма")?pvLines(r.expL):(mfc==="Чорвачилик"?chExp(r.expL,1,YR):finLines(r.expL,"exp","−"))):empty("Чиқим йўқ."));
   if(mfc==="Бошқа"||mfc==="Чорвачилик"){
    if(mfc!=="Чорвачилик")h+='<h2>Янги ёзув</h2><form id="mf"><div class="row"><select id="mt"><option value="e">Харажат</option><option value="i">Даромад</option></select><input id="ms" type="number" inputmode="numeric" min="0" placeholder="Сумма, сўм" required></div><div class="row"><input id="mc" placeholder="Тури (уруғ, ўғит, ёнилғи...)" required><input id="md" type="date" value="'+today()+'"></div><button class="btn">Ёзиб қўйиш</button></form>';
@@ -1383,7 +1386,7 @@ function viewM(){
   return h}
  var tI=0,tE=0,tiles="";MFK=TY;
  TY.forEach(function(c,ix){var r=fin(c,undefined,YR),b=r.inc-r.exp;tI+=r.inc;tE+=r.exp;var ic=secIc(c,56);
-  tiles+='<button class="tile" onclick="openMF('+ix+')"><span class="tp">'+ic+'</span><b>'+esc(c)+'</b><small style="color:var(--inc)">Кирим +'+fmt(r.inc)+'</small><small style="color:var(--exp)">Чиқим −'+fmt(r.exp)+'</small><small style="font-weight:700;color:'+(b>=0?'var(--inc)':'var(--exp)')+'">'+(b>=0?'+':'−')+fmt(Math.abs(b))+'</small></button>'});
+  tiles+='<button class="tile" onclick="openMF('+ix+')"><span class="tp">'+ic+'</span><b>'+esc(c)+'</b><small style="color:var(--inc)">Кирим +'+fmt(r.inc)+(function(){var km=c==="Павлония"?pvKirM3(YR):null;return km?' · <span class="m3c">'+fmt(Math.round(km.v))+' м³</span>':''})()+'</small><small style="color:var(--exp)">Чиқим −'+fmt(r.exp)+'</small><small style="font-weight:700;color:'+(b>=0?'var(--inc)':'var(--exp)')+'">'+(b>=0?'+':'−')+fmt(Math.abs(b))+'</small></button>'});
  var tb=tI-tE;
  return '<h1>Молия</h1>'+yrBar()+'<div class="tg">'+tiles+'</div>'}
 function bindM(){if($("mf"))$("mf").onsubmit=function(e){e.preventDefault();var o={t:$("mt").value,s:$("ms").value,c:$("mc").value.trim(),d:$("md").value||today()};if(mfc==="Чорвачилик")o.p=mfc;S.m.push(o);save();draw()}}
