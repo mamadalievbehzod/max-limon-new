@@ -1835,7 +1835,11 @@ function tgRec(it){
  if(it.date&&!/кеча|kecha/i.test(tx)){var d=tgDate(it.date);if(d)r.date=d}
  return r}
 /* Базадан келган Telegram ёзувларини тўғридан-тўғри қўшиш (Telegram'да ✅ босилган). Бир ёзув икки марта қўшилмайди. */
-window.tgAdd=function(A){var n=0,ids=S.tgDone=S.tgDone||[];A.forEach(function(it){if(ids.indexOf(it.id)>=0)return;var R=tgRec(it);if(!(R.sum>0))return;if(it.date)R.date=it.date;if(it.who)R.note=(R.note.slice(0,110)+" · "+it.who).slice(0,140);
+window.tgAdd=function(A){var n=0,ids=S.tgDone=S.tgDone||[];A.forEach(function(it){if(ids.indexOf(it.id)>=0)return;
+ if(it.bolim===SXN){var kod=String(it.nima||"");if(!(Number(it.summa)>0)||!SXT.some(function(t){return t[0]===kod}))return;
+  S.sx=S.sx||[];S.sx.push({d:it.date||today(),s:String(Math.round(Number(it.summa))),k:kod,c:(String(it.text||"").slice(0,110)+(it.who?" · "+it.who:"")).slice(0,140)});ids.push(it.id);n++;return}
+ if(!tgSec(it.bolim))return; /* номаълум бўлим: нотўғри жойга ёзилмайди, базада қолади */
+ var R=tgRec(it);if(!(R.sum>0))return;if(it.date)R.date=it.date;if(it.who)R.note=(R.note.slice(0,110)+" · "+it.who).slice(0,140);
  var e=VX.entry(R);if(e[0]==="cw")cwImp(e[1]);else{S[e[0]]=S[e[0]]||[];S[e[0]].push(e[1])}ids.push(it.id);n++});if(n)save();return n};
 $v("vfile").onchange=function(){var f=this.files&&this.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){
  try{var j=JSON.parse(rd.result),A=Array.isArray(j)?j:(j.items||[]),done=S.tgDone||[];Q=[];
@@ -2013,7 +2017,7 @@ var SBC=(function(){
   if(!R||!R.length)return 0;if(editing()){st.msg="Telegram'дан "+R.length+" та ёзув кутяпти, ёзиб бўлганингиздан кейин қўшилади.";return 0}
   var n=tgAdd(R.map(function(x){return{id:"s"+x.id,date:x.entry_date,text:x.raw_text,who:x.sender,bolim:x.section,nima:x.item,summa:x.amount,tur:x.kind==="income"?"кирим":"чиқим"}}));
   if(n&&!saveErr){toast2("Telegram'дан "+n+" та ёзув қўшилди");draw()}
-  return saveErr?-1:R}
+  if(saveErr)return -1;var dn=S.tgDone||[],q=R.filter(function(x){return dn.indexOf('s'+x.id)>=0});if(q.length<R.length)st.msg="Telegram'дан "+(R.length-q.length)+" та ёзувни илова танимади. Иловани янгиланг.";return q}
  function toast2(t){var e=document.createElement("div");e.className="vtoast";e.textContent=t;document.body.appendChild(e);setTimeout(function(){e.remove()},3200)}
  async function sync(){if(!on||!auth())return;if(st.busy){st.again=true;return}st.busy=true;st.again=false;
   try{
